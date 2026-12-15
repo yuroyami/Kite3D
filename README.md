@@ -8,7 +8,7 @@ direction and review of its author.</sub>
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.yuroyami/kite3d)](https://central.sonatype.com/artifact/io.github.yuroyami/kite3d)
 [![CI](https://img.shields.io/github/actions/workflow/status/yuroyami/Kite3D/ci.yml?branch=main&label=CI)](https://github.com/yuroyami/Kite3D/actions/workflows/ci.yml)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[Documentation](https://yuroyami.github.io/Kite3D/)** · a guided tour, a first
@@ -270,7 +270,7 @@ One artifact, 22 targets.
 | Family | Targets |
 | --- | --- |
 | JVM | `jvm`, at bytecode level 11 |
-| Apple | `iosArm64`, `iosSimulatorArm64`, `iosX64`, `macosArm64`, `macosX64`, `tvosArm64`, `tvosSimulatorArm64`, `watchosArm32`, `watchosArm64`, `watchosSimulatorArm64`, `watchosDeviceArm64` |
+| Apple | `iosArm64`, `iosSimulatorArm64`, `iosX64`, `macosArm64`, `tvosArm64`, `tvosSimulatorArm64`, `watchosArm64`, `watchosSimulatorArm64`, `watchosDeviceArm64` |
 | Native desktop | `linuxX64`, `linuxArm64`, `mingwX64` |
 | Android NDK | `androidNativeArm32`, `androidNativeArm64`, `androidNativeX86`, `androidNativeX64` |
 | Web | `js` (browser, Node), `wasmJs` (browser, Node), `wasmWasi` (Node) |

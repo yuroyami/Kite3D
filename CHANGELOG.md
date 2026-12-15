@@ -8,8 +8,15 @@ All notable changes to Kite3D are recorded here. The format follows
 
 ### Build
 
-- The project builds with the Kotlin Toolchain (`./kotlin`) instead of Gradle, on
-  Kotlin 2.4.21. The published artifacts keep their coordinates and klib names.
+- The project builds with the Kotlin Toolchain 0.15.0 (`./kotlin`) instead of Gradle, on
+  Kotlin 2.5.0. The published artifacts keep their coordinates and klib names.
+- The `macosX64` and `watchosArm32` targets are gone, because Kotlin 2.5.0 no longer builds
+  them. The other macOS and watchOS targets stay.
+- The klibs for Apple, Linux, Windows, Android Native, JS and Wasm now have ABI version 2.5.0, so
+  a project that uses them needs Kotlin 2.5.0 or newer. The JVM artifact still works with
+  Kotlin 2.4.
+- The Wasm artifacts are `kite3d-wasm-js` and `kite3d-wasm-wasi`, the names that the Gradle build
+  of 0.2.0 used. Gradle finds them through the module metadata.
 
 ## [0.2.0] - 2026-09-12
 
