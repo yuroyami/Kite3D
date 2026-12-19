@@ -25,7 +25,7 @@ Before you open a pull request, run the tests on the JVM, one native target and
 JavaScript. Each one computes `sin`, `cos` and `exp` slightly differently, so a
 tolerance that passes on the JVM can still fail on native.
 
-JDK 21 builds the project. The JVM bytecode level is 11, so the library runs on
+JDK 25 builds the project. The JVM bytecode level is 11, so the library runs on
 JDK 11 and on Android.
 
 ## Public API changes

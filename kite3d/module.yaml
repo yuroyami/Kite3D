@@ -38,8 +38,8 @@ settings:
     explicitApi: strict
   jvm:
     jdk:
-      version: 21
-    # Build with JDK 21, but emit Java 11 bytecode for Java 11 runtimes and Android's D8.
+      version: 25
+    # Build with JDK 25, but emit Java 11 bytecode for Java 11 runtimes and Android's D8.
     release: 11
   publishing:
     enabled: true
