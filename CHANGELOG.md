@@ -40,7 +40,7 @@ Fixes that three.js made after r184:
 - `Ray.intersectTriangle` could let a ray pass between two triangles that share an edge. It uses
   the watertight algorithm of r186 now. A hit point can differ from r184's in the last digits. A
   ray in the plane of the triangle, a triangle whose corners are on one line, and `NaN` in the
-  input gave `null` before, and can give a point now, as in r186.
+  input usually gave `null` before, and can give a point now, as in r186.
 - `Ray.intersectSphere` (r186), `Sphere.containsPoint`, `Sphere.intersectsSphere` and
   `Box3.intersectsSphere` (r188) squared the negative radius of an empty sphere, so it could
   contain points, intersect and be hit.

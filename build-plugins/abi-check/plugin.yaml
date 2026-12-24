@@ -36,7 +36,7 @@ tasks:
 checks:
   - name: abi
     performedBy: check
-  # Run `./kotlin build` for every platform in klibPlatforms first.
+  # Compile every platform in klibPlatforms first: .github/scripts/compile-klibs.sh
   - name: klibAbi
     performedBy: checkKlib
 

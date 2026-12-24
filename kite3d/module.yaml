@@ -247,7 +247,8 @@ plugins:
     enabled: true
     # The committed dumps are api/kite3d.api and api/kite3d.klib.api.
     dumpDir: api
-    # The klibAbi check reads the klibs of these platforms, so run `./kotlin build` first.
+    # The klibAbi check reads the klibs of these platforms, so run
+    # .github/scripts/compile-klibs.sh first.
     klibPlatforms: [ androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64 ]
   dokka:
     enabled: true

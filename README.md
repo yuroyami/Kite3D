@@ -330,7 +330,7 @@ The rest of the current limits:
 
 ## Testing
 
-571 tests cover the maths in common code, and every public function runs in at
+574 tests cover the maths in common code, and every public function runs in at
 least one of them. Two more run on the JVM only. One of them puts 32 threads
 through the maths types and compares every result with a single-threaded baseline.
 
@@ -342,8 +342,8 @@ public API, but does not run tests on them.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Every change lands with its tests.
-Regenerate the ABI dumps with `./kotlin do updateAbi` and `./kotlin do updateKlibAbi`
-when you change the public surface.
+When you change the public surface, regenerate the ABI dumps: run
+`.github/scripts/compile-klibs.sh`, `./kotlin do updateAbi` and `./kotlin do updateKlibAbi`.
 
 ## License
 

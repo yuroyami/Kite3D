@@ -11,7 +11,7 @@ interface AbiCheckSettings {
 
     /**
      * Platforms of the merged klib ABI dump, such as `iosArm64` and `js`. Empty means no klib check.
-     * The klib check reads the klibs that `./kotlin build` wrote, so it needs a build of each platform first.
+     * The klib check reads the compiled klibs, so compile each platform first (`.github/scripts/compile-klibs.sh`).
      */
     val klibPlatforms: List<String> get() = emptyList()
 

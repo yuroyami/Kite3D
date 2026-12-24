@@ -80,7 +80,7 @@ fun updateJvmAbi(
 
 /**
  * Writes the merged klib ABI dump of [platforms], in the same format as the Kotlin Gradle plugin.
- * No plugin reference gives the klibs, so this reads them from the build folder: run `./kotlin build` first.
+ * No plugin reference gives the klibs, so this reads them from the build folder: compile them first.
  */
 @TaskAction(ExecutionAvoidance.Disabled)
 fun dumpKlibAbi(
@@ -98,7 +98,7 @@ fun dumpKlibAbi(
         val klib = listOf("_${moduleName}_compile${task}Debug", "_${moduleName}_compile$task")
             .map { Path(buildDir, "tasks", it, "$moduleName.klib") }
             .firstOrNull { it.exists() }
-            ?: error("No $platform klib of $moduleName. Run `./kotlin build -p $platform` first.")
+            ?: error("No $platform klib of $moduleName. Run `.github/scripts/compile-klibs.sh` first.")
         val dump = tools.extractKlibAbi(klib.toFile())
         println("$platform: ${dump.targets}")
         merged.merge(dump)

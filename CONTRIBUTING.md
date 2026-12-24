@@ -43,7 +43,7 @@ matches that record:
 ```
 
 The klib check reads the compiled klibs of all 19 platforms, so compile them first.
-This works on Linux and on macOS, without Xcode:
+This works on Linux too:
 
 ```bash
 .github/scripts/compile-klibs.sh

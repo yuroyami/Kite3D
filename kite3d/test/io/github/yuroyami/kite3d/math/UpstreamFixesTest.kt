@@ -220,6 +220,14 @@ class UpstreamFixesTest {
     }
 
     @Test
+    fun aSegmentAtASmallAngleIsNotParallel() {
+        // It crosses the ray at (400, 0, 0).
+        val ray = Ray(Vector3(), Vector3(1.0, 0.0, 0.0))
+        assertEquals(0.0, ray.distanceSqToSegment(Vector3(200.0, -5.0, 0.0), Vector3(600.0, 5.0, 0.0)), 1e-9)
+        assertEquals(0.0, ray.distanceSqToSegment(Vector3(200.0, -0.05, 0.0), Vector3(600.0, 0.05, 0.0)), 1e-5)
+    }
+
+    @Test
     fun aParallelSegmentHasTheRightDistance() {
         // three.js r184 gives 357.9 for the first of these. The nearest end is at 94.8.
         val o = Vector3(2.8828998111944237, -3.8027220808356272, 1.9389213476592353)
@@ -289,8 +297,8 @@ class UpstreamFixesTest {
 
     @Test
     fun powersOfTwoAreExact() {
-        var power = 1.0
-        for (exponent in 0..1023) {
+        var power = 2.2250738585072014e-308 // 2^-1022
+        for (exponent in -1022..1023) {
             assertEquals(power, MathUtils.ceilPowerOfTwo(power), "2^$exponent")
             assertEquals(power, MathUtils.floorPowerOfTwo(power), "2^$exponent")
             if (exponent in 2..52) {

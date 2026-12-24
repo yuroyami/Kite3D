@@ -33,9 +33,9 @@ def node():
     if found:
         return found
     binary = "node.exe" if sys.platform == "win32" else "bin/node"
-    downloaded = sorted(glob.glob(str(CACHE / "extract.cache/*node-v*" / binary)))
+    downloaded = glob.glob(str(CACHE / "extract.cache/*node-v*" / binary))
     if downloaded:
-        return downloaded[-1]
+        return max(downloaded, key=node_version)
     raise RuntimeError(f"No node executable on PATH or in {CACHE}")
 
 

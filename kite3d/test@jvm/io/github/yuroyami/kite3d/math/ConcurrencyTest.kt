@@ -2,7 +2,7 @@
  * Copyright © 2026 yuroyami. MIT.
  * The maths methods keep no shared scratch state, so threads can use separate instances
  * at the same time. If shared state comes back in a method that `compute` calls, threads
- * corrupt each other and this fails. JVM only, because common code cannot start threads.
+ * corrupt each other and this fails in most runs. JVM only, because common code cannot start threads.
  */
 package io.github.yuroyami.kite3d.math
 
@@ -18,8 +18,8 @@ import kotlin.test.assertEquals
 class ConcurrencyTest {
 
     /**
-     * Calls the methods whose three.js versions share a scratch object, on instances of its
-     * own. Each value depends on [seed], so a mix-up with another thread changes the result.
+     * Calls most of the methods whose three.js versions share a scratch object, on instances of
+     * its own. Each value depends on [seed], so a mix-up with another thread changes the result.
      */
     private fun compute(seed: Int): List<Double> {
         val s = seed + 1.0
@@ -79,18 +79,32 @@ class ConcurrencyTest {
         out.add(ray.distanceSqToPoint(a))
         out.add(ray.distanceSqToSegment(b, c))
 
+        out.add(if (ray.intersectsBox(box)) 1.0 else 0.0)
+        add(ray.clone().recast(s).origin)
+        out.add(if (triangle.containsPoint(centroid)) 1.0 else 0.0)
+        out.add(if (triangle.isFrontFacing(ray.direction)) 1.0 else 0.0)
+        add(triangle.getPlane(Plane()).intersectLine(Line3(ray.origin, ray.at(100.0, Vector3())), Vector3()))
+        val around = Sphere().setFromPoints(listOf(a, b, c))
+        add(around.center); out.add(around.radius)
+        add(Box3().setFromArray(doubleArrayOf(s, 1.0, 2.0, 3.0, -s, 4.0)).max)
+
         val line = Line3(a, b)
         add(line.closestPointToPoint(c, true, Vector3()))
         out.add(line.distanceSqToLine3(Line3(c, Vector3(s, s, s))))
 
         val frustum = Frustum().setFromProjectionMatrix(Matrix4().makePerspective(-s, s, 1.0, -1.0, 1.0, 100.0))
         out.add(if (frustum.intersectsBox(Box3().setFromCenterAndSize(Vector3(0.0, 0.0, -s), Vector3(1.0, 1.0, 1.0)))) 1.0 else 0.0)
+        // How many of these boxes the frustum meets depends on its width, so on the seed.
+        out.add((0..40).count { frustum.intersectsBox(Box3().setFromCenterAndSize(Vector3(it * 2.0, 0.0, -2.0), Vector3(1.0, 1.0, 1.0))) }.toDouble())
         out.add(frustum.planes[0].normal.x)
         val camera = Camera().setPerspectiveFov(40.0 + s, 1.5, 0.1, 100.0).lookAt(Vector3(s, 4.0, 20.0), b, Vector3(0.0, 1.0, 0.0))
         add(camera.updateMatrices().project(c, Vector3()))
 
         val colour = Color(0.01 * s, 0.4, 0.6).lerpHSL(Color(0.9, 0.01 * s, 0.2), 0.3)
         out.add(colour.r); out.add(colour.g); out.add(colour.b); out.add(colour.getHex().toDouble())
+
+        val srgb = colour.getRGB(Color(), ColorSpace.SRGB)
+        out.add(srgb.r); out.add(srgb.g); out.add(srgb.b)
 
         val times = doubleArrayOf(0.0, 1.0, 2.0)
         out.addAll(CubicInterpolant(times, doubleArrayOf(s, 2.0, s * 2), 1).evaluate(0.7).toList())
