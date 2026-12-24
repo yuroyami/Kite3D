@@ -3,7 +3,10 @@
  */
 package io.github.yuroyami.kite3d.math
 
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,6 +134,31 @@ class CameraTest {
                 .project(Vector3(1.0, 0.0, 0.0), Vector3())
             assertTrue(out.x.isFinite() && out.y.isFinite() && out.z.isFinite(), "up.z=${length * sign} gave $out")
             if (sign > 0) assertEquals(unit, out, "the length of up does not matter")
+        }
+    }
+
+    @Test
+    fun aCameraStraightAboveItsTargetHasAView() {
+        // Rounding puts the unit line of sight at 0.9999999999999999 for many of these heights.
+        val random = Random(5)
+        for (i in 1..2000) for (sign in listOf(1.0, -1.0)) {
+            val target = if (i % 2 == 0) Vector3() else Vector3(random.nextDouble(), random.nextDouble(), random.nextDouble())
+            val eye = target.clone().add(Vector3(0.0, 0.0, i / 100.0))
+            val m = Camera().lookAt(eye, target, Vector3(0.0, 0.0, sign)).updateMatrices().viewMatrix
+            // Right is +y for an up of +z, as in Matrix4.lookAt with exact numbers.
+            val right = listOf(m.elements[0], m.elements[4], m.elements[8])
+            assertNear(listOf(0.0, sign, 0.0), right, 1e-9, "height ${i / 100.0}, up $sign")
+            assertNear(listOf(1.0), listOf(m.determinantAffine()), 1e-9, "height ${i / 100.0}, up $sign")
+        }
+    }
+
+    @Test
+    fun anOrbitCameraKeepsItsRollAtThePoles() {
+        for (theta in listOf(0.0, 1.0, 2.0, 3.0, -2.5)) for (phi in listOf(0.0, PI)) {
+            val eye = Vector3().setFromSpherical(Spherical(10.0, phi, theta).makeSafe())
+            val m = Camera().lookAt(eye, Vector3(), Vector3(0.0, 1.0, 0.0)).updateMatrices().viewMatrix
+            val right = listOf(m.elements[0], m.elements[4], m.elements[8])
+            assertNear(listOf(cos(theta), 0.0, -sin(theta)), right, 1e-6, "theta $theta, phi $phi")
         }
     }
 

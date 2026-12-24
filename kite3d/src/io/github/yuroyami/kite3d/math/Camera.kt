@@ -73,8 +73,7 @@ public class Camera {
      * [updateMatrices].
      *
      * [up] can have any length above zero. A zero [up] gives `NaN` for every point. An [up] along
-     * the line of sight leaves the roll undefined: the camera picks one, and turns by up to 0.0001
-     * radians to do it.
+     * the line of sight leaves the roll undefined, and the camera picks one.
      */
     public fun lookAt(eye: Vector3, target: Vector3, up: Vector3): Camera {
         // Read every argument first: a caller may pass this camera's own vectors.
@@ -100,7 +99,8 @@ public class Camera {
      * [up], or a unit vector that [Matrix4.lookAt] can work with when [up] is no use as it is.
      *
      * lookAt handles an up along the line of sight only when their cross product is exactly 0 and,
-     * on the z axis, only when up has length 1. Otherwise it gives `NaN` or a skewed matrix.
+     * on the z axis, only when up has length 1. Rounding is enough to miss either one, and then it
+     * gives `NaN` or a skewed matrix. So this never hands it an up along the line of sight.
      */
     private fun usableUp(): Vector3 {
         val largest = maxOf(abs(up.x), abs(up.y), abs(up.z))
@@ -109,13 +109,16 @@ public class Camera {
         // Scaling first keeps the squares in range for a very short or very long up.
         val unitUp = Vector3(up.x / largest, up.y / largest, up.z / largest).normalize()
 
-        // The same steps as in lookAt, so that the cross product with the result is exactly 0.
         val back = Vector3().subVectors(position, target)
         if (back.lengthSq() == 0.0) back.z = 1.0
         back.normalize()
 
-        if (Vector3().crossVectors(unitUp, back).lengthSq() < 1e-12) {
-            return if (unitUp.dot(back) < 0) back.negate() else back
+        // The limit is an angle of 1e-8. Spherical.makeSafe stays 1e-6 away from the poles, and a
+        // camera there must keep its roll.
+        if (Vector3().crossVectors(unitUp, back).lengthSq() < 1e-16) {
+            // An axis across the line of sight. On the x, y and z axes it gives the roll of lookAt.
+            val side = if (unitUp.dot(back) < 0) 1.0 else -1.0
+            return if (abs(back.z) > 0.9) Vector3(side, 0.0, 0.0) else Vector3(0.0, 0.0, side)
         }
         return if (largest in 1e-100..1e100) up else unitUp
     }
