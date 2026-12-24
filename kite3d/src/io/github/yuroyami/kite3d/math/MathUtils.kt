@@ -16,6 +16,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.withSign
 import kotlin.random.Random
 
 /**
@@ -62,7 +63,10 @@ public object MathUtils {
      * Replicates JS `Math.round` (half toward +infinity), which differs from
      * [kotlin.math.round] (half to even). Shared by vector `round()` methods.
      */
-    internal fun jsRound(x: Double): Double = floor(x + 0.5)
+    internal fun jsRound(x: Double): Double {
+        val f = floor(x)
+        return if (x - f >= 0.5) (f + 1.0).withSign(x) else f
+    }
 
     /**
      * Generates a [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier).
@@ -200,7 +204,7 @@ public object MathUtils {
      * @return A random integer.
      */
     public fun randInt(low: Int, high: Int): Int =
-        low + floor(Random.nextDouble() * (high - low + 1)).toInt()
+        (low + floor(Random.nextDouble() * (high.toDouble() - low + 1.0))).toInt()
 
     /**
      * Returns a random float in the interval `[low, high)`.

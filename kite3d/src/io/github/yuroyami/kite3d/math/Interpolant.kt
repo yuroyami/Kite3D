@@ -74,7 +74,7 @@ public abstract class Interpolant(
     public val sampleValues: DoubleArray,
     sampleSize: Int,
     /** The result buffer. Reused across calls; overwritten by every [evaluate]. */
-    public val resultBuffer: DoubleArray = DoubleArray(sampleSize),
+    public var resultBuffer: DoubleArray = DoubleArray(sampleSize),
 ) {
 
     /** A cache index. */

@@ -19,7 +19,26 @@ public class HSL(
     public var h: Double = 0.0,
     public var s: Double = 0.0,
     public var l: Double = 0.0,
-)
+) {
+
+    /**
+     * Structural equality: `true` when [other] is an [HSL] with equal components
+     * (component-wise `==`, so `NaN != NaN`).
+     */
+    override fun equals(other: Any?): Boolean =
+        other is HSL && other.h == h && other.s == s && other.l == l
+
+    override fun hashCode(): Int {
+        // (v + 0.0) collapses -0.0 to +0.0, keeping hashCode consistent with
+        // equals treating -0.0 == +0.0.
+        var result = (h + 0.0).hashCode()
+        result = 31 * result + (s + 0.0).hashCode()
+        result = 31 * result + (l + 0.0).hashCode()
+        return result
+    }
+
+    override fun toString(): String = "HSL(h=$h, s=$s, l=$l)"
+}
 
 // One RGB channel from a hue position, used by Color.setHSL.
 private fun hue2rgb(p: Double, q: Double, t0: Double): Double {

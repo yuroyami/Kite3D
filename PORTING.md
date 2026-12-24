@@ -73,7 +73,9 @@ Each of these changes results without an error.
   normal state here: an empty box has `min = +∞` and `max = -∞`. three.js's
   `clamp` never throws. Always write `max(lo, min(hi, x))` from `kotlin.math`.
 - **`Math.round` rounds differently.** JavaScript rounds a half up, towards +∞.
-  `kotlin.math.round` rounds a half to the even number. Write `floor(x + 0.5)`.
+  `kotlin.math.round` rounds a half to the even number. Use `MathUtils.jsRound`. Do
+  not write `floor(x + 0.5)`: the sum itself rounds, so it gives 1 for
+  0.49999999999999994, and it is off by one for odd numbers above 2^52.
 - **`toInt()` saturates, but JavaScript's `| 0` wraps.** For JavaScript's
   `ToInt32`, write `(d.toLong() and 0xFFFFFFFFL).toInt()`. `Math.imul(a, b)` is
   Kotlin's `Int` multiplication `a * b`. `>>>` is `ushr`, `>>` is `shr`, and

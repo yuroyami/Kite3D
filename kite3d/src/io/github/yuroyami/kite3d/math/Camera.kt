@@ -4,6 +4,7 @@
 package io.github.yuroyami.kite3d.math
 
 import kotlin.math.PI
+import kotlin.math.sign
 import kotlin.math.tan
 
 /**
@@ -57,16 +58,21 @@ public class Camera {
     }
 
     public fun lookAt(eye: Vector3, target: Vector3, up: Vector3): Camera {
+        // Read every argument first: a caller may pass this camera's own vectors.
+        val tx = target.x; val ty = target.y; val tz = target.z
+        val ux = up.x; val uy = up.y; val uz = up.z
         this.position.copy(eye)
-        this.target.copy(target)
-        this.up.copy(up)
+        this.target.set(tx, ty, tz)
+        this.up.set(ux, uy, uz)
         return this
     }
 
     /** Rebuilds the view and the combined matrix from [position], [target], [up], and the projection. */
     public fun updateMatrices(): Camera {
         world.identity()
-        world.lookAt(position, target, up)
+        // Matrix4.lookAt handles an up along the z axis only when its length is exactly 1.
+        val lookUp = if (up.x == 0.0 && up.y == 0.0 && up.z != 0.0) Vector3(0.0, 0.0, sign(up.z)) else up
+        world.lookAt(position, target, lookUp)
         world.setPosition(position)
         viewMatrix.copy(world).invert()
         viewProjectionMatrix.multiplyMatrices(projectionMatrix, viewMatrix)

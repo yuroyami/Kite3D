@@ -198,6 +198,19 @@ public class Vector3(
     }
 
     /**
+     * Adds the `x`, `y` and `z` components of [v], scaled by [s], to this instance.
+     * `v.w` is not used.
+     *
+     * @return A reference to this vector.
+     */
+    public fun addScaledVector(v: Vector4, s: Double): Vector3 {
+        x += v.x * s
+        y += v.y * s
+        z += v.z * s
+        return this
+    }
+
+    /**
      * Subtracts [v] from this instance.
      *
      * @return A reference to this vector.

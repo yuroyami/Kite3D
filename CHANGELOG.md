@@ -6,6 +6,35 @@ All notable changes to Kite3D are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Triangle.getInterpolatedAttribute` also takes a `Vector2` target, for attributes with two
+  components such as texture coordinates, and a `Vector4` target, for attributes with four.
+- `Vector4.copy(Vector3)`, which sets `w` to 1, and `Vector3.addScaledVector(Vector4, Double)`.
+  three.js accepts both.
+- `HSL` has `equals`, `hashCode` and `toString`, like the other value types.
+
+### Changed
+
+- `Interpolant.resultBuffer` is a `var`, as in three.js.
+- `Euler.fromArray` accepts any `Number`, and changes nothing when the array is too short or holds
+  a wrong type.
+- The deprecated `ColorManagement.fromWorkingColorSpace` and `toWorkingColorSpace` no longer print
+  to the console on every call.
+
+### Fixed
+
+- `MathUtils.randInt` returned values outside the interval when it was wider than `Int.MAX_VALUE`.
+- `Camera` gave `NaN` for every point when `up` was along the z axis and its length was not 1.
+- `Camera.lookAt` read a vector it had already overwritten when it was given the camera's own
+  `position` or `target`.
+- `round()` on the vectors, and the other functions that round as JavaScript does, returned 1 for
+  0.49999999999999994 and were off by one for odd numbers above 2^52.
+- `Triangle.getInterpolatedAttribute` read a fourth component, so it threw for an attribute with
+  three.
+- `ColorManagement.getMatrix` multiplied its two matrices in the wrong order. The result now
+  matches what `convert` does.
+
 ### Build
 
 - The project builds with the Kotlin Toolchain 0.15.0 (`./kotlin`) instead of Gradle, on

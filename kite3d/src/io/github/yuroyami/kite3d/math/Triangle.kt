@@ -177,22 +177,80 @@ public class Triangle(
             barycoord: Vector3,
             target: Vector3,
         ): Vector3 {
-            val v40 = Vector4()
-            val v41 = Vector4()
-            val v42 = Vector4()
-
-            v40.setScalar(0.0)
-            v41.setScalar(0.0)
-            v42.setScalar(0.0)
-
-            v40.fromBufferAttribute(attr, i1)
-            v41.fromBufferAttribute(attr, i2)
-            v42.fromBufferAttribute(attr, i3)
+            val v0 = Vector3().fromBufferAttribute(attr, i1)
+            val v1 = Vector3().fromBufferAttribute(attr, i2)
+            val v2 = Vector3().fromBufferAttribute(attr, i3)
 
             target.setScalar(0.0)
-            target.addScaledVector(Vector3(v40.x, v40.y, v40.z), barycoord.x)
-            target.addScaledVector(Vector3(v41.x, v41.y, v41.z), barycoord.y)
-            target.addScaledVector(Vector3(v42.x, v42.y, v42.z), barycoord.z)
+            target.addScaledVector(v0, barycoord.x)
+            target.addScaledVector(v1, barycoord.y)
+            target.addScaledVector(v2, barycoord.z)
+
+            return target
+        }
+
+        /**
+         * Computes the value barycentrically interpolated for the given two-component
+         * attribute, such as texture coordinates, and indices. Reads only the `x` and
+         * `y` of each vertex.
+         *
+         * @param attr The attribute to interpolate.
+         * @param i1 Index of first vertex.
+         * @param i2 Index of second vertex.
+         * @param i3 Index of third vertex.
+         * @param barycoord The barycoordinate value to use to interpolate.
+         * @param target The target vector that is used to store the method's result.
+         * @return The interpolated attribute value.
+         */
+        public fun getInterpolatedAttribute(
+            attr: AttributeLike,
+            i1: Int,
+            i2: Int,
+            i3: Int,
+            barycoord: Vector3,
+            target: Vector2,
+        ): Vector2 {
+            val v0 = Vector2().fromBufferAttribute(attr, i1)
+            val v1 = Vector2().fromBufferAttribute(attr, i2)
+            val v2 = Vector2().fromBufferAttribute(attr, i3)
+
+            target.setScalar(0.0)
+            target.addScaledVector(v0, barycoord.x)
+            target.addScaledVector(v1, barycoord.y)
+            target.addScaledVector(v2, barycoord.z)
+
+            return target
+        }
+
+        /**
+         * Computes the value barycentrically interpolated for the given four-component
+         * attribute, such as tangents, and indices. Reads all four components of each
+         * vertex.
+         *
+         * @param attr The attribute to interpolate.
+         * @param i1 Index of first vertex.
+         * @param i2 Index of second vertex.
+         * @param i3 Index of third vertex.
+         * @param barycoord The barycoordinate value to use to interpolate.
+         * @param target The target vector that is used to store the method's result.
+         * @return The interpolated attribute value.
+         */
+        public fun getInterpolatedAttribute(
+            attr: AttributeLike,
+            i1: Int,
+            i2: Int,
+            i3: Int,
+            barycoord: Vector3,
+            target: Vector4,
+        ): Vector4 {
+            val v0 = Vector4().fromBufferAttribute(attr, i1)
+            val v1 = Vector4().fromBufferAttribute(attr, i2)
+            val v2 = Vector4().fromBufferAttribute(attr, i3)
+
+            target.setScalar(0.0)
+            target.addScaledVector(v0, barycoord.x)
+            target.addScaledVector(v1, barycoord.y)
+            target.addScaledVector(v2, barycoord.z)
 
             return target
         }

@@ -82,4 +82,80 @@ class CameraTest {
         camera.updateMatrices()
         assertEquals(first.elements.toList(), camera.viewProjectionMatrix.elements.toList())
     }
+
+    // --- a turned camera; every number below was printed by three.js r184 ---
+
+    /** Turned about all three axes, and not looking along an axis. */
+    private fun Camera.turned(): Camera =
+        lookAt(eye = Vector3(3.0, 4.0, 5.0), target = Vector3(1.0, 0.0, -1.0), up = Vector3(0.1, 1.0, 0.2)).updateMatrices()
+
+    private fun assertProjects(camera: Camera, x: Double, y: Double, z: Double) {
+        val out = camera.project(Vector3(0.5, 1.0, -2.0), Vector3())
+        near(out.x, x, 1e-12)
+        near(out.y, y, 1e-12)
+        near(out.z, z, 1e-12)
+
+        // These inputs are exact as floats, so both overloads must agree to the last bit.
+        val floats = FloatArray(3)
+        camera.project(0.5f, 1f, -2f, floats)
+        assertEquals(listOf(out.x.toFloat(), out.y.toFloat(), out.z.toFloat()), floats.toList())
+    }
+
+    @Test
+    fun aTurnedPerspectiveCameraMatchesThreeJs() = assertProjects(
+        Camera().setPerspectiveFov(60.0, 16.0 / 9.0, 0.1, 100.0).turned(),
+        -0.027237503709305378, 0.3138285864846637, 0.9766094407168258,
+    )
+
+    @Test
+    fun aTurnedOrthographicCameraMatchesThreeJs() = assertProjects(
+        Camera().setOrthographic(-4.0, 6.0, 3.0, -2.0, 0.1, 50.0).turned(),
+        -0.24408310150223872, 0.37141266605972995, -0.6880077500434261,
+    )
+
+    // --- lookAt ---
+
+    @Test
+    fun anUpAlongZOfAnyLengthGivesAView() {
+        val unit = Camera().setPerspectiveFov(50.0, 1.0, 0.1, 100.0)
+            .lookAt(Vector3(0.0, 0.0, 10.0), Vector3(), Vector3(0.0, 0.0, 1.0))
+            .updateMatrices()
+            .project(Vector3(1.0, 0.0, 0.0), Vector3())
+        for (length in listOf(2.0, 0.5, 0.9999999999999999, 1e-300)) for (sign in listOf(1.0, -1.0)) {
+            val out = Camera().setPerspectiveFov(50.0, 1.0, 0.1, 100.0)
+                .lookAt(Vector3(0.0, 0.0, 10.0), Vector3(), Vector3(0.0, 0.0, length * sign))
+                .updateMatrices()
+                .project(Vector3(1.0, 0.0, 0.0), Vector3())
+            assertTrue(out.x.isFinite() && out.y.isFinite() && out.z.isFinite(), "up.z=${length * sign} gave $out")
+            if (sign > 0) assertEquals(unit, out, "the length of up does not matter")
+        }
+    }
+
+    @Test
+    fun updateMatricesLeavesUpAlone() {
+        val camera = Camera().lookAt(Vector3(0.0, 0.0, 10.0), Vector3(), Vector3(0.0, 0.0, 2.0)).updateMatrices()
+        assertEquals(Vector3(0.0, 0.0, 2.0), camera.up)
+    }
+
+    @Test
+    fun lookAtAcceptsTheCamerasOwnVectors() {
+        val camera = Camera().lookAt(Vector3(0.0, 2.0, 8.0), Vector3(1.0, 1.0, 1.0), Vector3(0.0, 1.0, 0.0))
+        camera.lookAt(camera.target, camera.position, camera.up)
+        assertEquals(Vector3(1.0, 1.0, 1.0), camera.position)
+        assertEquals(Vector3(0.0, 2.0, 8.0), camera.target)
+        assertEquals(Vector3(0.0, 1.0, 0.0), camera.up)
+    }
+
+    // --- what the KDoc says about points out of view ---
+
+    @Test
+    fun aPointBehindTheCameraHasZAboveOne() {
+        val camera = Camera().setPerspectiveFov(50.0, 16.0 / 9.0, 0.1, 100.0)
+            .lookAt(Vector3(0.0, 2.0, 8.0), Vector3(), Vector3(0.0, 1.0, 0.0))
+            .updateMatrices()
+        val behind = camera.project(Vector3(1.0, 6.0, 20.0), Vector3())
+        assertTrue(behind.x > -1 && behind.x < 0, "mirrored: the point is on the right, x is ${behind.x}")
+        assertTrue(behind.z > 1)
+        assertTrue(camera.project(Vector3(1.0, 0.0, 0.0), Vector3()).z < 1)
+    }
 }

@@ -330,12 +330,15 @@ public final class io/github/yuroyami/kite3d/math/HSL {
 	public fun <init> ()V
 	public fun <init> (DDD)V
 	public synthetic fun <init> (DDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getH ()D
 	public final fun getL ()D
 	public final fun getS ()D
+	public fun hashCode ()I
 	public final fun setH (D)V
 	public final fun setL (D)V
 	public final fun setS (D)V
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract class io/github/yuroyami/kite3d/math/Interpolant {
@@ -352,6 +355,7 @@ public abstract class io/github/yuroyami/kite3d/math/Interpolant {
 	public final fun getValueSize ()I
 	protected abstract fun interpolate_ (IDDD)[D
 	protected fun intervalChanged_ (IDD)V
+	public final fun setResultBuffer ([D)V
 	public final fun setSettings (Lio/github/yuroyami/kite3d/math/InterpolantSettings;)V
 }
 
@@ -772,7 +776,9 @@ public final class io/github/yuroyami/kite3d/math/Triangle {
 public final class io/github/yuroyami/kite3d/math/Triangle$Companion {
 	public final fun containsPoint (Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Z
 	public final fun getBarycoord (Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector3;
+	public final fun getInterpolatedAttribute (Lio/github/yuroyami/kite3d/math/AttributeLike;IIILio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector2;)Lio/github/yuroyami/kite3d/math/Vector2;
 	public final fun getInterpolatedAttribute (Lio/github/yuroyami/kite3d/math/AttributeLike;IIILio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector3;
+	public final fun getInterpolatedAttribute (Lio/github/yuroyami/kite3d/math/AttributeLike;IIILio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector4;)Lio/github/yuroyami/kite3d/math/Vector4;
 	public final fun getInterpolation (Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector3;
 	public final fun getNormal (Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector3;
 	public final fun isFrontFacing (Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Z
@@ -854,6 +860,7 @@ public final class io/github/yuroyami/kite3d/math/Vector3 : java/lang/Iterable, 
 	public final fun add (Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector3;
 	public final fun addScalar (D)Lio/github/yuroyami/kite3d/math/Vector3;
 	public final fun addScaledVector (Lio/github/yuroyami/kite3d/math/Vector3;D)Lio/github/yuroyami/kite3d/math/Vector3;
+	public final fun addScaledVector (Lio/github/yuroyami/kite3d/math/Vector4;D)Lio/github/yuroyami/kite3d/math/Vector3;
 	public final fun addVectors (Lio/github/yuroyami/kite3d/math/Vector3;Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector3;
 	public final fun angleTo (Lio/github/yuroyami/kite3d/math/Vector3;)D
 	public final fun applyAxisAngle (Lio/github/yuroyami/kite3d/math/Vector3;D)Lio/github/yuroyami/kite3d/math/Vector3;
@@ -949,6 +956,7 @@ public final class io/github/yuroyami/kite3d/math/Vector4 : java/lang/Iterable, 
 	public final fun clampLength (DD)Lio/github/yuroyami/kite3d/math/Vector4;
 	public final fun clampScalar (DD)Lio/github/yuroyami/kite3d/math/Vector4;
 	public final fun clone ()Lio/github/yuroyami/kite3d/math/Vector4;
+	public final fun copy (Lio/github/yuroyami/kite3d/math/Vector3;)Lio/github/yuroyami/kite3d/math/Vector4;
 	public final fun copy (Lio/github/yuroyami/kite3d/math/Vector4;)Lio/github/yuroyami/kite3d/math/Vector4;
 	public final fun divide (Lio/github/yuroyami/kite3d/math/Vector4;)Lio/github/yuroyami/kite3d/math/Vector4;
 	public final fun divideScalar (D)Lio/github/yuroyami/kite3d/math/Vector4;

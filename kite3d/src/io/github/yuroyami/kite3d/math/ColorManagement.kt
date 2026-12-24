@@ -203,8 +203,8 @@ public object ColorManagement {
      */
     public fun getMatrix(targetMatrix: Matrix3, sourceColorSpace: ColorSpace, targetColorSpace: ColorSpace): Matrix3 =
         targetMatrix
-            .copy(spaces.getValue(sourceColorSpace).toXYZ)
-            .multiply(spaces.getValue(targetColorSpace).fromXYZ)
+            .copy(spaces.getValue(targetColorSpace).fromXYZ)
+            .multiply(spaces.getValue(sourceColorSpace).toXYZ)
 
     // -- deprecated three.js aliases (renamed in r177) --------------------------
 
@@ -220,10 +220,8 @@ public object ColorManagement {
         ReplaceWith("workingToColorSpace(color, targetColorSpace)"),
         DeprecationLevel.WARNING,
     )
-    public fun fromWorkingColorSpace(color: Color, targetColorSpace: ColorSpace): Color {
-        println("THREE.ColorManagement: .fromWorkingColorSpace() has been renamed to .workingToColorSpace().")
-        return workingToColorSpace(color, targetColorSpace)
-    }
+    public fun fromWorkingColorSpace(color: Color, targetColorSpace: ColorSpace): Color =
+        workingToColorSpace(color, targetColorSpace)
 
     /**
      * Deprecated alias for [colorSpaceToWorking] (renamed in three.js r177).
@@ -237,10 +235,8 @@ public object ColorManagement {
         ReplaceWith("colorSpaceToWorking(color, sourceColorSpace)"),
         DeprecationLevel.WARNING,
     )
-    public fun toWorkingColorSpace(color: Color, sourceColorSpace: ColorSpace): Color {
-        println("THREE.ColorManagement: .toWorkingColorSpace() has been renamed to .colorSpaceToWorking().")
-        return colorSpaceToWorking(color, sourceColorSpace)
-    }
+    public fun toWorkingColorSpace(color: Color, sourceColorSpace: ColorSpace): Color =
+        colorSpaceToWorking(color, sourceColorSpace)
 
     // -- sRGB definitions -------------------------------------------------------
 

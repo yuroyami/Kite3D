@@ -175,6 +175,19 @@ public class Vector4(
     }
 
     /**
+     * Copies the components of [v] into this instance and sets `w` to `1`.
+     *
+     * @return A reference to this vector.
+     */
+    public fun copy(v: Vector3): Vector4 {
+        x = v.x
+        y = v.y
+        z = v.z
+        w = 1.0
+        return this
+    }
+
+    /**
      * Adds [v] to this instance.
      *
      * @return A reference to this vector.

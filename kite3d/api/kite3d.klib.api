@@ -112,8 +112,6 @@ abstract class io.github.yuroyami.kite3d.math/Interpolant { // io.github.yuroyam
 
     final val parameterPositions // io.github.yuroyami.kite3d.math/Interpolant.parameterPositions|{}parameterPositions[0]
         final fun <get-parameterPositions>(): kotlin/DoubleArray // io.github.yuroyami.kite3d.math/Interpolant.parameterPositions.<get-parameterPositions>|<get-parameterPositions>(){}[0]
-    final val resultBuffer // io.github.yuroyami.kite3d.math/Interpolant.resultBuffer|{}resultBuffer[0]
-        final fun <get-resultBuffer>(): kotlin/DoubleArray // io.github.yuroyami.kite3d.math/Interpolant.resultBuffer.<get-resultBuffer>|<get-resultBuffer>(){}[0]
     final val sampleValues // io.github.yuroyami.kite3d.math/Interpolant.sampleValues|{}sampleValues[0]
         final fun <get-sampleValues>(): kotlin/DoubleArray // io.github.yuroyami.kite3d.math/Interpolant.sampleValues.<get-sampleValues>|<get-sampleValues>(){}[0]
     final val valueSize // io.github.yuroyami.kite3d.math/Interpolant.valueSize|{}valueSize[0]
@@ -121,6 +119,9 @@ abstract class io.github.yuroyami.kite3d.math/Interpolant { // io.github.yuroyam
     open val DefaultSettings_ // io.github.yuroyami.kite3d.math/Interpolant.DefaultSettings_|{}DefaultSettings_[0]
         open fun <get-DefaultSettings_>(): io.github.yuroyami.kite3d.math/InterpolantSettings // io.github.yuroyami.kite3d.math/Interpolant.DefaultSettings_.<get-DefaultSettings_>|<get-DefaultSettings_>(){}[0]
 
+    final var resultBuffer // io.github.yuroyami.kite3d.math/Interpolant.resultBuffer|{}resultBuffer[0]
+        final fun <get-resultBuffer>(): kotlin/DoubleArray // io.github.yuroyami.kite3d.math/Interpolant.resultBuffer.<get-resultBuffer>|<get-resultBuffer>(){}[0]
+        final fun <set-resultBuffer>(kotlin/DoubleArray) // io.github.yuroyami.kite3d.math/Interpolant.resultBuffer.<set-resultBuffer>|<set-resultBuffer>(kotlin.DoubleArray){}[0]
     final var settings // io.github.yuroyami.kite3d.math/Interpolant.settings|{}settings[0]
         final fun <get-settings>(): io.github.yuroyami.kite3d.math/InterpolantSettings? // io.github.yuroyami.kite3d.math/Interpolant.settings.<get-settings>|<get-settings>(){}[0]
         final fun <set-settings>(io.github.yuroyami.kite3d.math/InterpolantSettings?) // io.github.yuroyami.kite3d.math/Interpolant.settings.<set-settings>|<set-settings>(io.github.yuroyami.kite3d.math.InterpolantSettings?){}[0]
@@ -426,6 +427,10 @@ final class io.github.yuroyami.kite3d.math/HSL { // io.github.yuroyami.kite3d.ma
     final var s // io.github.yuroyami.kite3d.math/HSL.s|{}s[0]
         final fun <get-s>(): kotlin/Double // io.github.yuroyami.kite3d.math/HSL.s.<get-s>|<get-s>(){}[0]
         final fun <set-s>(kotlin/Double) // io.github.yuroyami.kite3d.math/HSL.s.<set-s>|<set-s>(kotlin.Double){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kite3d.math/HSL.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kite3d.math/HSL.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kite3d.math/HSL.toString|toString(){}[0]
 }
 
 final class io.github.yuroyami.kite3d.math/InterpolantSettings { // io.github.yuroyami.kite3d.math/InterpolantSettings|null[0]
@@ -808,7 +813,9 @@ final class io.github.yuroyami.kite3d.math/Triangle { // io.github.yuroyami.kite
     final object Companion { // io.github.yuroyami.kite3d.math/Triangle.Companion|null[0]
         final fun containsPoint(io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): kotlin/Boolean // io.github.yuroyami.kite3d.math/Triangle.Companion.containsPoint|containsPoint(io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
         final fun getBarycoord(io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector3? // io.github.yuroyami.kite3d.math/Triangle.Companion.getBarycoord|getBarycoord(io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
+        final fun getInterpolatedAttribute(io.github.yuroyami.kite3d.math/AttributeLike, kotlin/Int, kotlin/Int, kotlin/Int, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector2): io.github.yuroyami.kite3d.math/Vector2 // io.github.yuroyami.kite3d.math/Triangle.Companion.getInterpolatedAttribute|getInterpolatedAttribute(io.github.yuroyami.kite3d.math.AttributeLike;kotlin.Int;kotlin.Int;kotlin.Int;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector2){}[0]
         final fun getInterpolatedAttribute(io.github.yuroyami.kite3d.math/AttributeLike, kotlin/Int, kotlin/Int, kotlin/Int, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Triangle.Companion.getInterpolatedAttribute|getInterpolatedAttribute(io.github.yuroyami.kite3d.math.AttributeLike;kotlin.Int;kotlin.Int;kotlin.Int;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
+        final fun getInterpolatedAttribute(io.github.yuroyami.kite3d.math/AttributeLike, kotlin/Int, kotlin/Int, kotlin/Int, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector4): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Triangle.Companion.getInterpolatedAttribute|getInterpolatedAttribute(io.github.yuroyami.kite3d.math.AttributeLike;kotlin.Int;kotlin.Int;kotlin.Int;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector4){}[0]
         final fun getInterpolation(io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector3? // io.github.yuroyami.kite3d.math/Triangle.Companion.getInterpolation|getInterpolation(io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
         final fun getNormal(io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Triangle.Companion.getNormal|getNormal(io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
         final fun isFrontFacing(io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): kotlin/Boolean // io.github.yuroyami.kite3d.math/Triangle.Companion.isFrontFacing|isFrontFacing(io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
@@ -902,6 +909,7 @@ final class io.github.yuroyami.kite3d.math/Vector3 : kotlin.collections/Iterable
     final fun add(io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Vector3.add|add(io.github.yuroyami.kite3d.math.Vector3){}[0]
     final fun addScalar(kotlin/Double): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Vector3.addScalar|addScalar(kotlin.Double){}[0]
     final fun addScaledVector(io.github.yuroyami.kite3d.math/Vector3, kotlin/Double): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Vector3.addScaledVector|addScaledVector(io.github.yuroyami.kite3d.math.Vector3;kotlin.Double){}[0]
+    final fun addScaledVector(io.github.yuroyami.kite3d.math/Vector4, kotlin/Double): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Vector3.addScaledVector|addScaledVector(io.github.yuroyami.kite3d.math.Vector4;kotlin.Double){}[0]
     final fun addVectors(io.github.yuroyami.kite3d.math/Vector3, io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Vector3.addVectors|addVectors(io.github.yuroyami.kite3d.math.Vector3;io.github.yuroyami.kite3d.math.Vector3){}[0]
     final fun angleTo(io.github.yuroyami.kite3d.math/Vector3): kotlin/Double // io.github.yuroyami.kite3d.math/Vector3.angleTo|angleTo(io.github.yuroyami.kite3d.math.Vector3){}[0]
     final fun applyAxisAngle(io.github.yuroyami.kite3d.math/Vector3, kotlin/Double): io.github.yuroyami.kite3d.math/Vector3 // io.github.yuroyami.kite3d.math/Vector3.applyAxisAngle|applyAxisAngle(io.github.yuroyami.kite3d.math.Vector3;kotlin.Double){}[0]
@@ -1007,6 +1015,7 @@ final class io.github.yuroyami.kite3d.math/Vector4 : kotlin.collections/Iterable
     final fun clampLength(kotlin/Double, kotlin/Double): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.clampLength|clampLength(kotlin.Double;kotlin.Double){}[0]
     final fun clampScalar(kotlin/Double, kotlin/Double): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.clampScalar|clampScalar(kotlin.Double;kotlin.Double){}[0]
     final fun clone(): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.clone|clone(){}[0]
+    final fun copy(io.github.yuroyami.kite3d.math/Vector3): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.copy|copy(io.github.yuroyami.kite3d.math.Vector3){}[0]
     final fun copy(io.github.yuroyami.kite3d.math/Vector4): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.copy|copy(io.github.yuroyami.kite3d.math.Vector4){}[0]
     final fun divide(io.github.yuroyami.kite3d.math/Vector4): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.divide|divide(io.github.yuroyami.kite3d.math.Vector4){}[0]
     final fun divideScalar(kotlin/Double): io.github.yuroyami.kite3d.math/Vector4 // io.github.yuroyami.kite3d.math/Vector4.divideScalar|divideScalar(kotlin.Double){}[0]

@@ -269,10 +269,15 @@ public class Euler(
      * @return A reference to this Euler instance.
      */
     public fun fromArray(array: List<Any>): Euler {
-        _x = array[0] as Double
-        _y = array[1] as Double
-        _z = array[2] as Double
-        if (array.size > 3) _order = array[3] as EulerOrder
+        val x = (array[0] as Number).toDouble()
+        val y = (array[1] as Number).toDouble()
+        val z = (array[2] as Number).toDouble()
+        val order = if (array.size > 3) array[3] as EulerOrder else _order
+
+        _x = x
+        _y = y
+        _z = z
+        _order = order
 
         onChangeCallback()
 
