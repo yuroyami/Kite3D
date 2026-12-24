@@ -5,9 +5,10 @@ in `:kite3d`. The three.js source is the reference, not its documentation. Match
 its behaviour in edge cases too (NaN, infinity, division by zero, inverted
 boxes), and cover those cases with tests.
 
-There is one exception. When r184 has a bug that a later three.js release fixes, take
-the fix early. Name the release in a comment at the changed line, add a test to
-`UpstreamFixesTest`, and list it under "Differences from three.js" in the changelog.
+There is one exception: a result in r184 that is plainly wrong. When a later three.js
+release fixes it, take that fix early and name the release in a comment at the changed
+line. When none does, say in the comment what three.js gives. Either way, add a test to
+`UpstreamFixesTest` and list it under "Differences from three.js" in the changelog.
 
 ## Structure
 

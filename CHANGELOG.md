@@ -52,8 +52,9 @@ Fixes that three.js made after r184:
 - `Matrix4.decompose`, `extractRotation` and `extractBasis` test the determinant of the upper-left
   3x3 only, as three.js does since r185. The result differs from r184 only when the bottom row is
   not `0 0 0 1`. This is not new: 0.1.0 already did it.
-- `Ray.distanceSqToSegment` never returns a negative number. In three.js, rounding can take it just
-  below 0.
+- `Ray.distanceSqToSegment` never returns a negative number, and is right for a segment parallel to
+  the ray. In three.js, rounding can take the result just below 0, and for about one parallel
+  segment in eight it gives a distance that is far too large.
 - `ColorManagement.getMatrix` gives the matrix from the source to the target. In three.js, the
   internal `_getMatrix` multiplies the other way round.
 - `Camera` is not three.js's `Camera`. It has no counterpart there.

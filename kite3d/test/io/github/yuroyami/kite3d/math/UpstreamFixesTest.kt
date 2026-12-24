@@ -210,4 +210,24 @@ class UpstreamFixesTest {
         assertEquals(0.0, d, "three.js gives -1.0658141036401503E-14")
         assertEquals(0.0, sqrt(d))
     }
+
+    @Test
+    fun aParallelSegmentHasTheRightDistance() {
+        // three.js r184 gives 357.9 for the first of these. The nearest end is at 94.8.
+        val o = Vector3(2.8828998111944237, -3.8027220808356272, 1.9389213476592353)
+        val direction = Vector3(0.5102245064221718, -0.6489547173037962, 0.5643834936773054)
+        val from = Vector3(-2.423391370643685, 2.5573541791339327, -3.1823425533363245)
+        val to = Vector3(-3.635210109519809, 4.098666831137557, -4.522792659009283)
+        assertEquals(94.83464008272152, Ray(o, direction).distanceSqToSegment(from, to), 1e-9)
+
+        val random = Random(2)
+        fun next() = random.nextDouble() * 8 - 4
+        repeat(2000) {
+            val ray = Ray(Vector3(next(), next(), next()), Vector3(next(), next(), next()).normalize())
+            val a = Vector3(next(), next(), next())
+            val b = a.clone().addScaledVector(ray.direction, next())
+            val expected = minOf(ray.distanceSqToPoint(a), ray.distanceSqToPoint(b))
+            assertEquals(expected, ray.distanceSqToSegment(a, b), 1e-9, "$ray, $a, $b")
+        }
+    }
 }

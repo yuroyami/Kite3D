@@ -164,7 +164,9 @@ public class Ray(
         var sqrDist: Double
         val extDet: Double
 
-        if (det > 0) {
+        // three.js tests det > 0. For a parallel segment, rounding leaves det at up to about
+        // 1e-15 instead of 0, and the division by it below then gives a point far away.
+        if (det > 1e-14) {
             // The ray and segment are not parallel.
 
             s0 = a01 * b1 - b0
