@@ -483,7 +483,9 @@ public class Triangle(
         }
 
         val vc = d1 * d4 - d3 * d2
-        if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+        // d1 - d3 is the squared length of AB. The last check comes from three.js r187:
+        // it skips this region when a and b coincide, which gave NaN in r184.
+        if (vc <= 0 && d1 >= 0 && d3 <= 0 && d1 - d3 > 0) {
             v = d1 / (d1 - d3)
             // edge region of AB; barycentric coords (1-v, v, 0)
             return target.copy(a).addScaledVector(vab, v)

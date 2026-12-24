@@ -116,7 +116,8 @@ public class Sphere(
      * @return Whether this sphere contains the given point or not.
      */
     public fun containsPoint(point: Vector3): Boolean =
-        point.distanceToSquared(center) <= (radius * radius)
+        // The radius check comes from three.js r188: squaring hides a negative radius.
+        radius >= 0 && point.distanceToSquared(center) <= (radius * radius)
 
     /**
      * Returns the closest distance from the boundary of the sphere to the given
@@ -133,6 +134,9 @@ public class Sphere(
      * @return Whether this sphere intersects with the given one or not.
      */
     public fun intersectsSphere(sphere: Sphere): Boolean {
+        // This check comes from three.js r188: squaring hides a negative sum.
+        if (isEmpty() || sphere.isEmpty()) return false
+
         val radiusSum = radius + sphere.radius
 
         return sphere.center.distanceToSquared(center) <= (radiusSum * radiusSum)

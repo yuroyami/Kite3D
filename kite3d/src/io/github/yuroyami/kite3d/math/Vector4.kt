@@ -359,9 +359,13 @@ public class Vector4(
 
         // q is assumed to be normalized
 
-        w = 2 * acos(q.w)
+        // The clamp comes from three.js r188. r184 returned NaN when rounding put
+        // q.w just outside [-1, 1].
+        val qw = MathUtils.clamp(q.w, -1.0, 1.0)
 
-        val s = sqrt(1 - q.w * q.w)
+        w = 2 * acos(qw)
+
+        val s = sqrt(1 - qw * qw)
 
         if (s < 0.0001) {
             x = 1.0

@@ -176,9 +176,9 @@ public class Line3(
             c1.copy(p1)
             c2.copy(p2)
 
-            c1.sub(c2)
-
-            return c1.dot(c1)
+            // From three.js r187. r184 subtracted c2 from c1 here and so returned the
+            // difference in c1 instead of the closest point.
+            return c1.distanceToSquared(c2)
         }
 
         if (a <= epsilon) {

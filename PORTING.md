@@ -5,6 +5,10 @@ in `:kite3d`. The three.js source is the reference, not its documentation. Match
 its behaviour in edge cases too (NaN, infinity, division by zero, inverted
 boxes), and cover those cases with tests.
 
+There is one exception. When r184 has a bug that a later three.js release fixes, take
+the fix early. Name the release in a comment at the changed line, add a test to
+`UpstreamFixesTest`, and list it under "Differences from three.js" in the changelog.
+
 ## Structure
 
 1. One three.js file becomes one Kotlin file, with the same name and the same

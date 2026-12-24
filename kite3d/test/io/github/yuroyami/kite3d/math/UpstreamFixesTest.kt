@@ -1,0 +1,213 @@
+/*
+ * Copyright (c) 2026 yuroyami - MIT.
+ *
+ * The places where Kite3D does not do what three.js r184 does. Most are fixes that
+ * three.js made in a later release; CHANGELOG.md lists them all.
+ */
+package io.github.yuroyami.kite3d.math
+
+import kotlin.math.abs
+import kotlin.math.sqrt
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class UpstreamFixesTest {
+
+    private fun near(expected: Vector3, actual: Vector3?, tolerance: Double = 1e-9) {
+        assertNotNull(actual, "expected $expected, got no result")
+        assertTrue(actual.distanceTo(expected) <= tolerance, "expected $expected, got $actual")
+    }
+
+    // --- three.js r185: the affine determinant ---
+
+    @Test
+    fun decomposeIgnoresTheBottomRow() {
+        val m = Matrix4().makeScale(2.0, 3.0, 4.0)
+        m.elements[15] = -1.0
+        val scale = Vector3()
+        m.decompose(Vector3(), Quaternion(), scale)
+        assertEquals(Vector3(2.0, 3.0, 4.0), scale, "r184 gives (-2, 3, 4)")
+
+        m.elements[15] = 0.0
+        m.decompose(Vector3(), Quaternion(), scale)
+        assertEquals(Vector3(2.0, 3.0, 4.0), scale, "r184 gives (1, 1, 1)")
+        assertEquals(Matrix4(), Matrix4().extractRotation(m))
+        val x = Vector3(); val y = Vector3(); val z = Vector3()
+        m.extractBasis(x, y, z)
+        assertEquals(Vector3(2.0, 0.0, 0.0), x)
+        assertEquals(Vector3(0.0, 3.0, 0.0), y)
+        assertEquals(Vector3(0.0, 0.0, 4.0), z)
+    }
+
+    @Test
+    fun aZeroScaleCannotBeDecomposed() {
+        val m = Matrix4().compose(
+            Vector3(1.0, 2.0, 3.0),
+            Quaternion().setFromAxisAngle(Vector3(0.0, 1.0, 0.0), 1.0),
+            Vector3(2.0, 0.0, 2.0),
+        )
+        val position = Vector3(); val rotation = Quaternion(0.5, 0.5, 0.5, 0.5); val scale = Vector3()
+        m.decompose(position, rotation, scale)
+        assertEquals(Vector3(1.0, 2.0, 3.0), position)
+        assertEquals(Quaternion(), rotation)
+        assertEquals(Vector3(1.0, 1.0, 1.0), scale)
+        assertEquals(Matrix4(), Matrix4().extractRotation(m))
+        val x = Vector3(); val y = Vector3(); val z = Vector3()
+        m.extractBasis(x, y, z)
+        assertEquals(Vector3(1.0, 0.0, 0.0), x)
+        assertEquals(Vector3(0.0, 1.0, 0.0), y)
+        assertEquals(Vector3(0.0, 0.0, 1.0), z)
+    }
+
+    // --- three.js r186: watertight triangles, empty spheres ---
+
+    @Test
+    fun aRayThroughASharedEdgeHits() {
+        val m = Matrix4().makeRotationFromEuler(Euler(0.3, 0.4, 0.5))
+        val a = Vector3(-0.5, 0.5, 0.0).applyMatrix4(m)
+        val b = Vector3(-0.5, -0.5, 0.0).applyMatrix4(m)
+        val c = Vector3(0.5, -0.5, 0.0).applyMatrix4(m)
+        val d = Vector3(0.5, 0.5, 0.0).applyMatrix4(m)
+        val eye = Vector3(1.0, 4.0, 5.0)
+        val ray = Ray(eye, eye.clone().negate().normalize())
+        val hit = ray.intersectTriangle(a, b, d, false, Vector3()) ?: ray.intersectTriangle(b, c, d, false, Vector3())
+        near(Vector3(), hit)
+    }
+
+    @Test
+    fun noRayPassesThroughAQuad() {
+        val random = Random(1)
+        fun next() = random.nextDouble() * 2 - 1
+        repeat(5000) {
+            val m = Matrix4().makeRotationFromEuler(Euler(next() * 3, next() * 1.5, next() * 3))
+            val a = Vector3(-0.5, 0.5, 0.0).applyMatrix4(m)
+            val b = Vector3(-0.5, -0.5, 0.0).applyMatrix4(m)
+            val c = Vector3(0.5, -0.5, 0.0).applyMatrix4(m)
+            val d = Vector3(0.5, 0.5, 0.0).applyMatrix4(m)
+            val normal = Vector3(0.0, 0.0, 1.0).applyMatrix4(m)
+            val eye = Vector3(next(), next(), next()).normalize().multiplyScalar(5.0)
+            if (abs(eye.dot(normal)) > 0.5) {
+                // On the diagonal b-d, never on a corner.
+                val aim = b.clone().lerp(d, 0.1 + 0.8 * random.nextDouble())
+                val ray = Ray(eye, aim.clone().sub(eye).normalize())
+                val hit = ray.intersectTriangle(a, b, d, false, Vector3())
+                    ?: ray.intersectTriangle(b, c, d, false, Vector3())
+                near(aim, hit, 1e-12)
+            }
+        }
+    }
+
+    @Test
+    fun trianglesAreHitAlongEveryAxisAndFromBothSides() {
+        // One triangle in front of the ray for each of the six main directions.
+        for (axis in 0 until 3) for (sign in listOf(1.0, -1.0)) {
+            val direction = Vector3().setComponent(axis, sign).setComponent((axis + 1) % 3, 0.25).normalize()
+            val centre = direction.clone().multiplyScalar(4.0)
+            // u x v points along the ray, so (centre, u, v) turned this way is a back face.
+            val u = Vector3(0.3, 0.7, -0.6).cross(direction).normalize()
+            val v = direction.clone().cross(u)
+            val p0 = centre.clone().addScaledVector(u, -1.0).addScaledVector(v, -1.0)
+            val p1 = centre.clone().addScaledVector(u, 2.0).addScaledVector(v, -1.0)
+            val p2 = centre.clone().addScaledVector(u, -1.0).addScaledVector(v, 2.0)
+            val ray = Ray(Vector3(), direction)
+
+            near(centre, ray.intersectTriangle(p0, p2, p1, true, Vector3()))
+            near(centre, ray.intersectTriangle(p0, p2, p1, false, Vector3()))
+            assertNull(ray.intersectTriangle(p0, p1, p2, true, Vector3()), "a culled back face")
+            near(centre, ray.intersectTriangle(p0, p1, p2, false, Vector3()))
+
+            val away = Ray(Vector3(), direction.clone().negate())
+            assertNull(away.intersectTriangle(p0, p2, p1, false, Vector3()), "the triangle is behind")
+            assertNull(away.intersectTriangle(p0, p1, p2, false, Vector3()), "the triangle is behind")
+
+            val beside = Ray(u.clone().multiplyScalar(3.0), direction)
+            assertNull(beside.intersectTriangle(p0, p2, p1, false, Vector3()), "the ray passes beside it")
+        }
+    }
+
+    @Test
+    fun degenerateTrianglesAndRaysDoNotHit() {
+        val a = Vector3(-1.0, 0.0, 0.0); val b = Vector3(1.0, 0.0, 0.0); val c = Vector3(0.0, 1.0, 0.0)
+        val ray = Ray(Vector3(0.0, 0.5, 3.0), Vector3(0.0, 0.0, -1.0))
+        assertNotNull(ray.intersectTriangle(a, b, c, true, Vector3()))
+        assertNull(ray.intersectTriangle(a, a, c, false, Vector3()), "a triangle with no area")
+        assertNull(Ray(Vector3(-3.0, 0.5, 0.0), Vector3(1.0, 0.0, 0.0)).intersectTriangle(a, b, c, false, Vector3()), "in its plane")
+        assertNull(Ray(Vector3(0.0, 0.5, 3.0), Vector3()).intersectTriangle(a, b, c, false, Vector3()), "no direction")
+    }
+
+    @Test
+    fun nothingHitsAnEmptySphere() {
+        val ray = Ray(Vector3(0.0, 0.0, 5.0), Vector3(0.0, 0.0, -1.0))
+        assertNull(ray.intersectSphere(Sphere(), Vector3()))
+        assertFalse(ray.intersectsSphere(Sphere()))
+        assertEquals(Vector3(), ray.intersectSphere(Sphere(Vector3(), 0.0), Vector3()), "radius 0 is a point")
+    }
+
+    // --- three.js r187: coinciding points ---
+
+    @Test
+    fun theClosestPointOnADegenerateTriangleIsANumber() {
+        val a = Vector3(); val c = Vector3(2.0, 0.0, 0.0); val p = Vector3(1.0, 1.0, 0.0)
+        val expected = Vector3(1.0, 0.0, 0.0)
+        assertEquals(expected, Triangle(a, a.clone(), c).closestPointToPoint(p, Vector3()))
+        assertEquals(expected, Triangle(c, a, a.clone()).closestPointToPoint(p, Vector3()))
+        assertEquals(expected, Triangle(a, c, a.clone()).closestPointToPoint(p, Vector3()))
+        assertEquals(a, Triangle(a, a.clone(), a.clone()).closestPointToPoint(p, Vector3()))
+    }
+
+    @Test
+    fun twoPointSegmentsKeepTheirClosestPoints() {
+        val a = Line3(Vector3(1.0, 2.0, 3.0), Vector3(1.0, 2.0, 3.0))
+        val b = Line3(Vector3(4.0, 6.0, 3.0), Vector3(4.0, 6.0, 3.0))
+        val c1 = Vector3(); val c2 = Vector3()
+        assertEquals(25.0, a.distanceSqToLine3(b, c1, c2))
+        assertEquals(Vector3(1.0, 2.0, 3.0), c1)
+        assertEquals(Vector3(4.0, 6.0, 3.0), c2)
+    }
+
+    // --- three.js r188: empty spheres, axis and angle ---
+
+    @Test
+    fun anEmptySphereContainsAndIntersectsNothing() {
+        val unit = Sphere(Vector3(), 1.0)
+        assertFalse(Sphere().containsPoint(Vector3()))
+        assertFalse(Sphere().intersectsSphere(Sphere()))
+        assertFalse(Sphere().intersectsSphere(unit))
+        assertFalse(Sphere(Vector3(), -1.0).intersectsSphere(Sphere(Vector3(), 9.0)))
+        assertFalse(Sphere(Vector3(), 9.0).intersectsSphere(Sphere(Vector3(), -1.0)))
+        val box = Box3(Vector3(-1.0, -1.0, -1.0), Vector3(1.0, 1.0, 1.0))
+        assertFalse(box.intersectsSphere(Sphere()))
+        assertFalse(Sphere().intersectsBox(box))
+
+        val point = Sphere(Vector3(), 0.0)
+        assertTrue(point.containsPoint(Vector3()), "a sphere with radius 0 is a point, not empty")
+        assertTrue(point.intersectsSphere(unit))
+        assertTrue(box.intersectsSphere(point))
+    }
+
+    @Test
+    fun anAxisAngleIsANumberWhenRoundingLeavesWAboveOne() {
+        val before = Quaternion(1.0, 1.0, 1.0, 0.0).normalize()
+        val delta = before.clone().multiply(before.clone().invert())
+        assertTrue(delta.w > 1.0, "this input rounds to just above 1")
+        assertEquals(Vector4(1.0, 0.0, 0.0, 0.0), Vector4().setAxisAngleFromQuaternion(delta))
+        val opposite = Vector4().setAxisAngleFromQuaternion(Quaternion(0.0, 0.0, 0.0, -1.0000000000000002))
+        assertEquals(Vector4(1.0, 0.0, 0.0, 2 * kotlin.math.PI), opposite)
+    }
+
+    // --- Kite3D only ---
+
+    @Test
+    fun aSquaredDistanceIsNeverNegative() {
+        val ray = Ray(Vector3(3.0, 2.0, 1.0), Vector3(1.0, 1.0, 1.0).normalize())
+        val p = ray.at(4.2, Vector3())
+        val d = ray.distanceSqToSegment(Vector3(p.x, p.y, p.z - 1.0), Vector3(p.x, p.y, p.z + 1.0))
+        assertEquals(0.0, d, "three.js gives -1.0658141036401503E-14")
+        assertEquals(0.0, sqrt(d))
+    }
+}

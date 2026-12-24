@@ -35,6 +35,29 @@ All notable changes to Kite3D are recorded here. The format follows
 - `ColorManagement.getMatrix` multiplied its two matrices in the wrong order. The result now
   matches what `convert` does.
 
+Fixes that three.js made after r184:
+
+- `Ray.intersectTriangle` could let a ray pass between two triangles that share an edge. It uses
+  the watertight algorithm of r186 now. A hit point can differ from r184's in the last digits.
+- `Ray.intersectSphere` (r186), `Sphere.containsPoint`, `Sphere.intersectsSphere` and
+  `Box3.intersectsSphere` (r188) treated an empty sphere as one with radius 1.
+- `Triangle.closestPointToPoint` gave `NaN` when `a` and `b` were the same point (r187).
+- `Line3.distanceSqToLine3` wrote a wrong point into `c1` when both segments were points (r187).
+- `Vector4.setAxisAngleFromQuaternion` gave `NaN` when rounding left `w` just outside -1 to 1
+  (r188).
+
+### Differences from three.js r184
+
+- The fixes listed above, from three.js r186 to r188.
+- `Matrix4.decompose`, `extractRotation` and `extractBasis` test the determinant of the upper-left
+  3x3 only, as three.js does since r185. The result differs from r184 only when the bottom row is
+  not `0 0 0 1`. This is not new: 0.1.0 already did it.
+- `Ray.distanceSqToSegment` never returns a negative number. In three.js, rounding can take it just
+  below 0.
+- `ColorManagement.getMatrix` gives the matrix from the source to the target. In three.js, the
+  internal `_getMatrix` multiplies the other way round.
+- `Camera` is not three.js's `Camera`. It has no counterpart there.
+
 ### Build
 
 - The project builds with the Kotlin Toolchain 0.15.0 (`./kotlin`) instead of Gradle, on

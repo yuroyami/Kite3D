@@ -135,7 +135,7 @@ public class Ray(
      *
      * @param v0 The start point of the line segment.
      * @param v1 The end point of the line segment.
-     * @return The squared distance.
+     * @return The squared distance, never below `0`.
      */
     public fun distanceSqToSegment(
         v0: Vector3,
@@ -232,16 +232,21 @@ public class Ray(
             optionalPointOnSegment.copy(segCenter).addScaledVector(segDir, s1)
         }
 
-        return sqrDist
+        // Rounding can take the sum just below 0 when the two touch, and its square root
+        // would then be NaN. three.js returns the negative number.
+        return maxOf(0.0, sqrDist)
     }
 
     /**
      * Intersects this ray with [sphere], writing the intersection point into
-     * [target].
+     * [target]. An empty sphere is never hit.
      *
      * @return [target] on a hit, or `null` if there is no intersection.
      */
     public fun intersectSphere(sphere: Sphere, target: Vector3): Vector3? {
+        // From three.js r186: squaring hides a negative radius.
+        if (sphere.radius < 0) return null
+
         val vector = Vector3()
         vector.subVectors(sphere.center, origin)
         val tca = vector.dot(direction)
@@ -424,6 +429,10 @@ public class Ray(
      * Intersects this ray with the triangle `(a, b, c)`, writing the intersection
      * point into [target].
      *
+     * The test is watertight: a ray that crosses an edge or a corner shared by two
+     * triangles hits at least one of them. A triangle with no area and a zero
+     * [direction] give no hit, nor does a ray that lies in the triangle's plane.
+     *
      * @param backfaceCulling if `true`, backfacing triangles are not intersected.
      * @param a The first vertex of the triangle.
      * @param b The second vertex of the triangle.
@@ -437,67 +446,111 @@ public class Ray(
         backfaceCulling: Boolean,
         target: Vector3,
     ): Vector3? {
-        // Compute the offset origin, edges, and normal.
+        // This is the algorithm of three.js r188. The one in r184 could let a ray pass
+        // between two triangles that share an edge.
 
-        // from https://github.com/pmjoniak/GeometricTools/blob/master/GTEngine/Include/Mathematics/GteIntrRay3Triangle3.h
+        // Watertight ray/triangle intersection. Reference: Woop, Benthin, Wald,
+        // "Watertight Ray/Triangle Intersection", JCGT vol. 2 no. 1 (2013), Appendix A.
+        // https://jcgt.org/published/0002/01/05/
 
-        val edge1 = Vector3()
-        val edge2 = Vector3()
-        val normal = Vector3()
-        val diff = Vector3()
+        val origin = this.origin
+        val direction = this.direction
 
-        edge1.subVectors(b, a)
-        edge2.subVectors(c, a)
-        normal.crossVectors(edge1, edge2)
+        val dx = direction.x
+        val dy = direction.y
+        val dz = direction.z
 
-        // Solve Q + t*D = b1*E1 + b2*E2 (Q = diff, D = direction,
-        // E1 = edge1, E2 = edge2, N = normal) by
-        //   |Dot(D,N)|*b1 = sign(Dot(D,N))*Dot(D,Cross(Q,E2))
-        //   |Dot(D,N)|*b2 = sign(Dot(D,N))*Dot(D,Cross(E1,Q))
-        //   |Dot(D,N)|*t = -sign(Dot(D,N))*Dot(Q,N)
-        var DdN = direction.dot(normal)
-        val sign: Double
+        // triangle vertices relative to the ray origin
 
-        if (DdN > 0) {
-            if (backfaceCulling) return null
-            sign = 1.0
-        } else if (DdN < 0) {
-            sign = -1.0
-            DdN = -DdN
+        val aox = a.x - origin.x; val aoy = a.y - origin.y; val aoz = a.z - origin.z
+        val box = b.x - origin.x; val boy = b.y - origin.y; val boz = b.z - origin.z
+        val cox = c.x - origin.x; val coy = c.y - origin.y; val coz = c.z - origin.z
+
+        // Use the dimension where the ray direction is maximal as the projection
+        // axis (kz) and read every component already permuted into (kx, ky, kz).
+        // kx and ky are swapped when the direction's kz component is negative, to
+        // preserve the winding order of triangles.
+
+        val adx = abs(dx); val ady = abs(dy); val adz = abs(dz)
+
+        val dkx: Double; val dky: Double; val dkz: Double
+        val akx: Double; val aky: Double; val akz: Double
+        val bkx: Double; val bky: Double; val bkz: Double
+        val ckx: Double; val cky: Double; val ckz: Double
+
+        if (adx >= ady && adx >= adz) {
+            dkz = dx; akz = aox; bkz = box; ckz = cox
+
+            if (dx >= 0) {
+                dkx = dy; dky = dz
+                akx = aoy; aky = aoz; bkx = boy; bky = boz; ckx = coy; cky = coz
+            } else {
+                dkx = dz; dky = dy
+                akx = aoz; aky = aoy; bkx = boz; bky = boy; ckx = coz; cky = coy
+            }
+        } else if (ady >= adz) {
+            dkz = dy; akz = aoy; bkz = boy; ckz = coy
+
+            if (dy >= 0) {
+                dkx = dz; dky = dx
+                akx = aoz; aky = aox; bkx = boz; bky = box; ckx = coz; cky = cox
+            } else {
+                dkx = dx; dky = dz
+                akx = aox; aky = aoz; bkx = box; bky = boz; ckx = cox; cky = coz
+            }
         } else {
-            return null
+            dkz = dz; akz = aoz; bkz = boz; ckz = coz
+
+            if (dz >= 0) {
+                dkx = dx; dky = dy
+                akx = aox; aky = aoy; bkx = box; bky = boy; ckx = cox; cky = coy
+            } else {
+                dkx = dy; dky = dx
+                akx = aoy; aky = aox; bkx = boy; bky = box; ckx = coy; cky = cox
+            }
         }
 
-        diff.subVectors(origin, a)
-        val DdQxE2 = sign * direction.dot(edge2.crossVectors(diff, edge2))
+        // a zero direction has no maximal axis and cannot intersect
 
-        // b1 < 0, no intersection
-        if (DdQxE2 < 0) {
-            return null
+        if (dkz == 0.0) return null
+
+        // shear constants that align the ray with the +kz axis
+
+        val sx = dkx / dkz; val sy = dky / dkz; val sz = 1 / dkz
+
+        // sheared and scaled vertices
+
+        val ax = akx - sx * akz; val ay = aky - sy * akz
+        val bx = bkx - sx * bkz; val by = bky - sy * bkz
+        val cx = ckx - sx * ckz; val cy = cky - sy * ckz
+
+        // scaled barycentric coordinates (signed edge functions); the shear makes a
+        // shared edge evaluate identically for both adjacent triangles, so the ray
+        // can never fall between them
+
+        val u = cx * by - cy * bx
+        val v = ax * cy - ay * cx
+        val w = bx * ay - by * ax
+
+        if (backfaceCulling) {
+            if (u < 0 || v < 0 || w < 0) return null
+        } else {
+            if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) return null
         }
 
-        val DdE1xQ = sign * direction.dot(edge1.cross(diff))
+        val det = u + v + w
 
-        // b2 < 0, no intersection
-        if (DdE1xQ < 0) {
-            return null
-        }
+        // ray is co-planar with the triangle
 
-        // b1+b2 > 1, no intersection
-        if (DdQxE2 + DdE1xQ > DdN) {
-            return null
-        }
+        if (det == 0.0) return null
 
-        // Line intersects triangle, check if ray does.
-        val QdN = -sign * diff.dot(normal)
+        // scaled hit distance; t = tScaled / det must lie in front of the origin
 
-        // t < 0, no intersection
-        if (QdN < 0) {
-            return null
-        }
+        val tScaled = sz * (u * akz + v * bkz + w * ckz)
 
-        // Ray intersects triangle.
-        return at(QdN / DdN, target)
+        if (if (det > 0) tScaled < 0 else tScaled > 0) return null
+
+        return at(tScaled / det, target)
     }
 
     /**

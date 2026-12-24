@@ -261,6 +261,9 @@ public class Box3(
      * @return Whether the given bounding sphere intersects with this bounding box.
      */
     public fun intersectsSphere(sphere: Sphere): Boolean {
+        // This check comes from three.js r188: squaring hides a negative radius.
+        if (sphere.isEmpty()) return false
+
         // Find the point on the AABB closest to the sphere center.
         val vector = Vector3()
         clampPoint(sphere.center, vector)
