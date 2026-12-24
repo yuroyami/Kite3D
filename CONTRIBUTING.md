@@ -8,7 +8,8 @@ with its tests.
 
 The project builds with the [Kotlin Toolchain](https://github.com/JetBrains/kotlin-toolchain):
 the `./kotlin` script in the repository root (`kotlin.bat` on Windows). It downloads
-the JDK, Kotlin/Native and Node.js that it needs.
+the JDK and Kotlin/Native. Install Node.js 24.15 or newer yourself: the WASI tests
+do not start on an older one.
 
 ```bash
 ./kotlin build -p jvm                          # fast compile check
@@ -20,6 +21,9 @@ python3 .github/scripts/web-tests/run.py       # JavaScript, Wasm and WASI, in N
 `./kotlin test` cannot run the JavaScript and WASI tests, and it runs the Wasm
 tests only in a browser. The script links the three test builds with the
 toolchain and runs them in Node. Add `--platform js` to run only one of them.
+
+It cannot run the tvOS and watchOS tests either. On a Mac with those simulators,
+`python3 .github/scripts/simulator-tests/run.py` runs both.
 
 Before you open a pull request, run the tests on the JVM, one native target and
 JavaScript. Each one computes `sin`, `cos` and `exp` slightly differently, so a
@@ -38,19 +42,23 @@ matches that record:
 ./kotlin check klibAbi   # the native, JavaScript and Wasm record
 ```
 
-The klib check reads the built klibs, so build those platforms first with
-`./kotlin build`. CI shows the full command in `.github/workflows/ci.yml`.
+The klib check reads the compiled klibs of all 19 platforms, so compile them first.
+This works on Linux and on macOS, without Xcode:
 
-When you change the public API on purpose, update the record and commit it with
-the change:
+```bash
+.github/scripts/compile-klibs.sh
+```
+
+When you change the public API on purpose, compile the klibs again, update the
+record and commit it with the change:
 
 ```bash
 ./kotlin do updateAbi
 ./kotlin do updateKlibAbi
 ```
 
-Run it on macOS if you can. Only macOS builds every target, so a record made on
-another host covers fewer of them.
+`updateKlibAbi` stops with an error when a klib is missing. It cannot notice an
+old one, so do not skip the compile step.
 
 ## Adding code from three.js
 
@@ -76,12 +84,11 @@ This command puts a build into `~/.m2`, for tests in other projects:
 ./kotlin publish mavenLocal -m kite3d
 ```
 
-Release builds are signed, so a local publish also needs a signing key in the
-`KOTLIN_TOOLCHAIN_SIGNING_KEY` and `KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE`
-environment variables.
+It needs no signing key. A release does; `.github/workflows/release.yml` describes
+how one is made.
 
 ## Style
 
-`explicitApi()` is on. Give every public declaration an explicit visibility and
+The compiler runs with `explicitApi: strict`. Give every public declaration an explicit visibility and
 return type, and match the code around it. `Vector2.kt`, `Box2.kt` and
 `MathUtils.kt` are good examples.

@@ -1,5 +1,4 @@
-# Kite3D editor settings. Kotlin follows the official style
-# (kotlin.code.style=official in gradle.properties).
+# Kite3D editor settings. Kotlin follows the official style.
 root = true
 
 [*]
@@ -23,6 +22,3 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
-
-[gradle/wrapper/gradle-wrapper.properties]
-insert_final_newline = false

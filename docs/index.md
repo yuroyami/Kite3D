@@ -120,7 +120,8 @@ far plane to 0, whichever coordinate system you pass:
 
 ## Testing
 
-571 tests cover the library in common code. They run on JVM, JS (Node), macOS
-native, Wasm/JS and Wasm/WASI. One more test runs on the JVM only. It puts 32
-threads through the maths types and compares every result with a
+571 tests cover the library in common code. CI runs them on the
+JVM, on JS, Wasm/JS and Wasm/WASI in Node, on Linux, macOS and Windows, and in the
+iOS, tvOS and watchOS simulators. Two more tests run on the JVM only. One of them
+puts 32 threads through the maths types and compares every result with a
 single-threaded run.

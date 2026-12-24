@@ -114,7 +114,8 @@ sphere.center                 // (5.0, 0.0, 0.0): the same Vector3
 `Sphere`, `Box3`, `Ray`, `Line3`, `Plane` and `Triangle` store the vectors you
 pass. They do not copy them. Clone a vector first if you do not want that.
 
-**Every scalar is `Double`.** There are no `Float` overloads.
+**Every scalar is `Double`.** The only `Float` overload is
+`Camera.project`, for a loop over a vertex buffer.
 
 ## What it does
 
@@ -270,7 +271,7 @@ subclass can override it.
 
 ## Targets
 
-One artifact, 22 targets.
+One artifact, 20 targets.
 
 | Family | Targets |
 | --- | --- |
@@ -331,11 +332,12 @@ The rest of the current limits:
 
 571 tests cover the maths in common code, and every public function runs in at
 least one of them. Two more run on the JVM only. One of them puts 32 threads
-through the maths types and compares every result with a single-threaded baseline. CI runs the common suite on ten hosts: JVM, JS (Node),
-Wasm (Node), Wasm (WASI), `linuxX64`, `macosArm64`, `iosSimulatorArm64`,
-`tvosSimulatorArm64`, `watchosSimulatorArm64` and `mingwX64`. The remaining
-targets are compile-checked by `assemble`, because no GitHub-hosted runner can
-execute them.
+through the maths types and compares every result with a single-threaded baseline.
+
+CI runs the common tests on ten targets: JVM, JS (Node), Wasm (Node), Wasm (WASI),
+`linuxX64`, `macosArm64`, `iosSimulatorArm64`, `tvosSimulatorArm64`,
+`watchosSimulatorArm64` and `mingwX64`. It compiles the other ten and checks their
+public API, but does not run tests on them.
 
 ## Contributing
 
