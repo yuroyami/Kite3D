@@ -4,6 +4,7 @@
 package io.github.yuroyami.kite3d.math
 
 import kotlin.math.abs
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -146,6 +147,38 @@ class CameraTest {
         assertEquals(Vector3(1.0, 1.0, 1.0), camera.position)
         assertEquals(Vector3(0.0, 2.0, 8.0), camera.target)
         assertEquals(Vector3(0.0, 1.0, 0.0), camera.up)
+
+        camera.lookAt(eye = Vector3(5.0, 5.0, 5.0), target = camera.up, up = camera.target)
+        assertEquals(Vector3(0.0, 1.0, 0.0), camera.target)
+        assertEquals(Vector3(0.0, 2.0, 8.0), camera.up)
+    }
+
+    @Test
+    fun anUpAlongAnyLineOfSightGivesAnUndistortedView() {
+        val random = Random(4)
+        fun next() = random.nextDouble() * 8 - 4
+        val directions = List(2000) { Vector3(next(), next(), next()) } +
+            listOf(Vector3(1.0, 3.0, 5.0), Vector3(0.0, 4.0, 0.0), Vector3(3.0, 0.0, 0.0), Vector3(1e-7, 0.0, 1.0))
+        for (d in directions) for (length in listOf(1.0, -1.0, 0.3, 1e-170, 1e170)) {
+            val up = d.clone().multiplyScalar(length)
+            val target = Vector3(next(), next(), next())
+            val m = Camera().lookAt(target.clone().add(d), target, up).updateMatrices().viewMatrix
+            assertNear(listOf(1.0), listOf(m.determinantAffine()), 1e-9, "looking along $d, up $up")
+            val out = target.clone().applyMatrix4(m)
+            near(out.x, 0.0, 1e-3)
+            near(out.y, 0.0, 1e-3)
+            near(out.z, -d.length(), 1e-3)
+        }
+    }
+
+    @Test
+    fun anUpAcrossTheViewIsUsedAsItIs() {
+        val expected = Camera().turned().viewMatrix
+        for (length in listOf(1e-170, 1e-3, 40.0, 1e170)) {
+            val camera = Camera().turned()
+            camera.up.multiplyScalar(length)
+            assertNear(expected.elements.toList(), camera.updateMatrices().viewMatrix.elements.toList(), 1e-12, "$length")
+        }
     }
 
     // --- what the KDoc says about points out of view ---

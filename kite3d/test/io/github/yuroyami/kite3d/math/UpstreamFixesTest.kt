@@ -36,12 +36,20 @@ class UpstreamFixesTest {
         m.elements[15] = 0.0
         m.decompose(Vector3(), Quaternion(), scale)
         assertEquals(Vector3(2.0, 3.0, 4.0), scale, "r184 gives (1, 1, 1)")
-        assertEquals(Matrix4(), Matrix4().extractRotation(m))
         val x = Vector3(); val y = Vector3(); val z = Vector3()
         m.extractBasis(x, y, z)
         assertEquals(Vector3(2.0, 0.0, 0.0), x)
         assertEquals(Vector3(0.0, 3.0, 0.0), y)
         assertEquals(Vector3(0.0, 0.0, 4.0), z)
+    }
+
+    @Test
+    fun extractRotationIgnoresTheBottomRow() {
+        val rotation = Matrix4().makeRotationFromEuler(Euler(0.3, -0.4, 0.5))
+        val m = rotation.clone().scale(Vector3(2.0, 3.0, 4.0))
+        m.elements[15] = 0.0
+        // r184 gives the identity.
+        assertNear(rotation.elements.toList(), Matrix4().extractRotation(m).elements.toList())
     }
 
     @Test
@@ -229,5 +237,86 @@ class UpstreamFixesTest {
             val expected = minOf(ray.distanceSqToPoint(a), ray.distanceSqToPoint(b))
             assertEquals(expected, ray.distanceSqToSegment(a, b), 1e-9, "$ray, $a, $b")
         }
+    }
+
+    // --- three.js r186 to r188: colours and powers of two ---
+
+    @Test
+    fun getMatrixAgreesWithConvert() {
+        // Linear Display-P3, with the matrices three.js uses in its ColorSpaces.js.
+        val p3 = ColorSpaceDefinition(
+            primaries = doubleArrayOf(0.680, 0.320, 0.265, 0.690, 0.150, 0.060),
+            whitePoint = doubleArrayOf(0.3127, 0.3290),
+            transfer = ColorTransfer.Linear,
+            toXYZ = Matrix3().set(
+                0.4865709, 0.2656677, 0.1982173,
+                0.2289746, 0.6917385, 0.0792869,
+                0.0000000, 0.0451134, 1.0439444,
+            ),
+            fromXYZ = Matrix3().set(
+                2.4934969, -0.9313836, -0.4027108,
+                -0.8294890, 1.7626641, 0.0236247,
+                0.0358458, -0.0761724, 0.9568845,
+            ),
+            luminanceCoefficients = doubleArrayOf(0.2289, 0.6917, 0.0793),
+        )
+        ColorManagement.define(mapOf(ColorSpace.LinearDisplayP3 to p3))
+        try {
+            val matrix = ColorManagement.getMatrix(Matrix3(), ColorSpace.LinearSRGB, ColorSpace.LinearDisplayP3)
+            for (c in listOf(Color(1.0, 0.0, 0.0), Color(0.0, 1.0, 0.0), Color(0.2, 0.4, 0.9))) {
+                val converted = ColorManagement.convert(c.clone(), ColorSpace.LinearSRGB, ColorSpace.LinearDisplayP3)
+                val multiplied = c.clone().applyMatrix3(matrix)
+                assertTrue(
+                    abs(converted.r - multiplied.r) < 1e-12 &&
+                        abs(converted.g - multiplied.g) < 1e-12 &&
+                        abs(converted.b - multiplied.b) < 1e-12,
+                    "convert gave $converted, the matrix gave $multiplied",
+                )
+            }
+        } finally {
+            ColorManagement.spaces.remove(ColorSpace.LinearDisplayP3)
+        }
+    }
+
+    @Test
+    fun aGreyTakesTheHueOfTheOtherColor() {
+        fun parts(c: Color) = listOf(c.r, c.g, c.b)
+        // Printed by three.js r188. r184 gives green, (0.625, 0.875, 0.625), for the first.
+        assertNear(listOf(0.625, 0.625, 0.875), parts(Color(1.0, 1.0, 1.0).lerpHSL(Color(0.0, 0.0, 1.0), 0.5)))
+        assertNear(listOf(0.625, 0.625, 0.875), parts(Color(0.0, 0.0, 1.0).lerpHSL(Color(1.0, 1.0, 1.0), 0.5)))
+        assertNear(listOf(0.5, 0.5, 0.5), parts(Color(0.0, 0.0, 0.0).lerpHSL(Color(1.0, 1.0, 1.0), 0.5)))
+    }
+
+    @Test
+    fun powersOfTwoAreExact() {
+        var power = 1.0
+        for (exponent in 0..1023) {
+            assertEquals(power, MathUtils.ceilPowerOfTwo(power), "2^$exponent")
+            assertEquals(power, MathUtils.floorPowerOfTwo(power), "2^$exponent")
+            if (exponent in 2..52) {
+                assertEquals(power, MathUtils.ceilPowerOfTwo(power - 1), "just below 2^$exponent")
+                assertEquals(power / 2, MathUtils.floorPowerOfTwo(power - 1), "just below 2^$exponent")
+                assertEquals(power * 2, MathUtils.ceilPowerOfTwo(power + 1), "just above 2^$exponent")
+                assertEquals(power, MathUtils.floorPowerOfTwo(power + 1), "just above 2^$exponent")
+            }
+            power *= 2
+        }
+        assertEquals(0.25, MathUtils.ceilPowerOfTwo(0.2))
+        assertEquals(0.125, MathUtils.floorPowerOfTwo(0.2))
+    }
+
+    @Test
+    fun theSmallestIntIsNotAPowerOfTwo() {
+        assertFalse(MathUtils.isPowerOfTwo(Int.MIN_VALUE))
+        assertFalse(MathUtils.isPowerOfTwo(-4))
+        for (shift in 0..30) assertTrue(MathUtils.isPowerOfTwo(1 shl shift))
+    }
+
+    @Test
+    fun nanGivesAHitAtNaN() {
+        // As in three.js since r186. r184 gives null.
+        val a = Vector3(-1.0, 0.0, 0.0); val b = Vector3(1.0, 0.0, 0.0); val c = Vector3(0.0, 1.0, Double.NaN)
+        val hit = Ray(Vector3(0.0, 0.5, 3.0), Vector3(0.0, 0.0, -1.0)).intersectTriangle(a, b, c, false, Vector3())
+        assertTrue(hit != null && hit.x.isNaN())
     }
 }

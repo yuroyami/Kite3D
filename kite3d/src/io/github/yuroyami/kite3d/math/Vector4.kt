@@ -389,9 +389,9 @@ public class Vector4(
      * and `w` to the angle, from the 4x4 matrix [m] (whose upper-left 3x3 is
      * assumed to be a pure rotation matrix).
      *
-     * A matrix whose off-diagonal terms are all within `0.01` of symmetric counts as
-     * no rotation, so a small angle (about `0.005` radians or less) gives exactly `0`
-     * with the axis `(1, 0, 0)`.
+     * Small angles are lost: an angle below about `0.005` radians (up to `0.0087` for
+     * some axes) gives exactly `0` with the axis `(1, 0, 0)`. In the same way, an angle
+     * that close to `PI` gives exactly `PI`.
      *
      * @return A reference to this vector.
      */

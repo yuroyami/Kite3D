@@ -4,7 +4,7 @@
 package io.github.yuroyami.kite3d.math
 
 import kotlin.math.PI
-import kotlin.math.sign
+import kotlin.math.abs
 import kotlin.math.tan
 
 /**
@@ -19,7 +19,8 @@ import kotlin.math.tan
  *
  * - A point behind a perspective camera comes back mirrored, often with x and y that are on
  *   the screen. Its z is above one.
- * - A point beside the eye, in the plane the camera stands in, gives infinity or `NaN`.
+ * - A point beside the eye, in the plane the camera stands in, gives a huge number, infinity or
+ *   `NaN`. Its x and y can look normal, but its z is out of range.
  *
  * The camera looks down its own negative z, the three.js convention, so a point in front of a camera
  * at z = 10 has a smaller z than 10.
@@ -72,7 +73,8 @@ public class Camera {
      * [updateMatrices].
      *
      * [up] can have any length above zero. A zero [up] gives `NaN` for every point. An [up] along
-     * the line of sight leaves the roll undefined, and the camera picks one.
+     * the line of sight leaves the roll undefined: the camera picks one, and turns by up to 0.0001
+     * radians to do it.
      */
     public fun lookAt(eye: Vector3, target: Vector3, up: Vector3): Camera {
         // Read every argument first: a caller may pass this camera's own vectors.
@@ -87,13 +89,35 @@ public class Camera {
     /** Rebuilds the view and the combined matrix from [position], [target], [up], and the projection. */
     public fun updateMatrices(): Camera {
         world.identity()
-        // Matrix4.lookAt handles an up along the z axis only when its length is exactly 1.
-        val lookUp = if (up.x == 0.0 && up.y == 0.0 && up.z != 0.0) Vector3(0.0, 0.0, sign(up.z)) else up
-        world.lookAt(position, target, lookUp)
+        world.lookAt(position, target, usableUp())
         world.setPosition(position)
         viewMatrix.copy(world).invert()
         viewProjectionMatrix.multiplyMatrices(projectionMatrix, viewMatrix)
         return this
+    }
+
+    /**
+     * [up], or a unit vector that [Matrix4.lookAt] can work with when [up] is no use as it is.
+     *
+     * lookAt handles an up along the line of sight only when their cross product is exactly 0 and,
+     * on the z axis, only when up has length 1. Otherwise it gives `NaN` or a skewed matrix.
+     */
+    private fun usableUp(): Vector3 {
+        val largest = maxOf(abs(up.x), abs(up.y), abs(up.z))
+        if (largest == 0.0 || !largest.isFinite()) return up
+
+        // Scaling first keeps the squares in range for a very short or very long up.
+        val unitUp = Vector3(up.x / largest, up.y / largest, up.z / largest).normalize()
+
+        // The same steps as in lookAt, so that the cross product with the result is exactly 0.
+        val back = Vector3().subVectors(position, target)
+        if (back.lengthSq() == 0.0) back.z = 1.0
+        back.normalize()
+
+        if (Vector3().crossVectors(unitUp, back).lengthSq() < 1e-12) {
+            return if (unitUp.dot(back) < 0) back.negate() else back
+        }
+        return if (largest in 1e-100..1e100) up else unitUp
     }
 
     /** [point] in world space to normalised device coordinates, written into [target]. */
@@ -103,6 +127,9 @@ public class Camera {
     /**
      * The same projection for callers that draw in floats. Writes x, y, z into [target] from
      * [offset]. Nothing is allocated, so it can run once per vertex per frame.
+     *
+     * A z just outside the range can round to one, so a far point behind the camera can pass a
+     * check on z when near is tiny. The [Vector3] overload does not have this problem.
      */
     public fun project(x: Float, y: Float, z: Float, target: FloatArray, offset: Int = 0) {
         val e = viewProjectionMatrix.elements

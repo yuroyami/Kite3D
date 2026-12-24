@@ -505,6 +505,8 @@ public class Color : Iterable<Double> {
      * Linearly interpolates this color's HSL values toward [color]'s HSL values by
      * [alpha], going through all the intermediate hues.
      *
+     * A grey has no hue, so it takes the hue of the other color.
+     *
      * @return A reference to this color.
      */
     public fun lerpHSL(color: Color, alpha: Double): Color {
@@ -512,6 +514,10 @@ public class Color : Iterable<Double> {
         val hslB = HSL()
         getHSL(hslA)
         color.getHSL(hslB)
+
+        // From three.js r188. r184 read the hue of a grey as 0, which is red.
+        if (hslA.s == 0.0) hslA.h = hslB.h
+        if (hslB.s == 0.0) hslB.h = hslA.h
 
         val h = MathUtils.lerp(hslA.h, hslB.h, alpha)
         val s = MathUtils.lerp(hslA.s, hslB.s, alpha)

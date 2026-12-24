@@ -222,7 +222,7 @@ camera.project(1f, 0f, 0f, xyz)
 
 Check `inView` before you draw. A point behind the camera comes back mirrored, often with an x and
 y that are on the screen, and only its z (above 1) gives it away. A point beside the eye, in the
-plane the camera stands in, gives infinity or `NaN`.
+plane the camera stands in, gives a huge number, infinity or `NaN`, and `inView` is false for it too.
 
 `Camera` holds a projection and a view and multiplies them once in `updateMatrices()`. Call it
 again after moving the camera or changing the projection. It is not an `Object3D`: there is no
@@ -329,9 +329,9 @@ The rest of the current limits:
 
 ## Testing
 
-564 tests cover the maths in common code, and every public function runs in at
-least one of them. One more test runs on the JVM only. It puts 32 threads through
-the maths types and compares every result with a single-threaded baseline. CI runs the common suite on ten hosts: JVM, JS (Node),
+571 tests cover the maths in common code, and every public function runs in at
+least one of them. Two more run on the JVM only. One of them puts 32 threads
+through the maths types and compares every result with a single-threaded baseline. CI runs the common suite on ten hosts: JVM, JS (Node),
 Wasm (Node), Wasm (WASI), `linuxX64`, `macosArm64`, `iosSimulatorArm64`,
 `tvosSimulatorArm64`, `watchosSimulatorArm64` and `mingwX64`. The remaining
 targets are compile-checked by `assemble`, because no GitHub-hosted runner can

@@ -247,7 +247,7 @@ public class Box3(
     /**
      * Returns `true` if [box] intersects this box (touching edges count).
      *
-     * A box emptied with [makeEmpty] intersects nothing. A box that is empty because
+     * A box emptied with [makeEmpty] intersects no box with finite bounds. A box that is empty because
      * its bounds crossed (for example after a negative [expandByScalar]) can still give
      * `true`, so check [isEmpty] first when that can happen.
      *
@@ -261,9 +261,9 @@ public class Box3(
 
     /**
      * Returns `true` if [sphere] intersects this box. An empty sphere intersects
-     * nothing. An empty box is not checked for, except that one emptied with
-     * [makeEmpty] is infinitely far from every sphere; check [isEmpty] first when the
-     * bounds can have crossed.
+     * nothing. An empty box is not checked for: one emptied with [makeEmpty] is
+     * infinitely far away, but one whose bounds crossed can still give `true`, so check
+     * [isEmpty] first when that can happen.
      *
      * @return Whether the given bounding sphere intersects with this bounding box.
      */

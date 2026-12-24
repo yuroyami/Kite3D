@@ -200,12 +200,10 @@ public object ColorManagement {
      * of the source. Applying it gives the same result as [convert] does between two
      * spaces with a linear transfer; transfer functions are not part of a matrix.
      *
-     * This differs from three.js, whose `_getMatrix` multiplies the two the other way
-     * round.
-     *
      * @return The [targetMatrix].
      */
     public fun getMatrix(targetMatrix: Matrix3, sourceColorSpace: ColorSpace, targetColorSpace: ColorSpace): Matrix3 =
+        // This order comes from three.js r187. r184 multiplied the other way round.
         targetMatrix
             .copy(spaces.getValue(targetColorSpace).fromXYZ)
             .multiply(spaces.getValue(sourceColorSpace).toXYZ)

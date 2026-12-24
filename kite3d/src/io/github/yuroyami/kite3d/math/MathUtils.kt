@@ -270,7 +270,8 @@ public object MathUtils {
      * @return Whether the given number is a power of two or not.
      */
     public fun isPowerOfTwo(value: Int): Boolean =
-        (value and (value - 1)) == 0 && value != 0
+        // From three.js r186. r184 gives true for Int.MIN_VALUE.
+        value > 0 && (value and (value - 1)) == 0
 
     /**
      * Returns the smallest power of two greater than or equal to [value]
@@ -278,8 +279,15 @@ public object MathUtils {
      *
      * @return The smallest power of two that is greater than or equal to the given number.
      */
-    public fun ceilPowerOfTwo(value: Double): Double =
-        2.0.pow(ceil(ln(value) / ln(2.0)))
+    public fun ceilPowerOfTwo(value: Double): Double {
+        // The logarithm can be off in its last digit, which is enough to miss by a factor of
+        // two: r184 gives 2^30 for 2^29. three.js r188 uses Math.log2, but Kotlin's log2 is
+        // no better on the JVM, so check the neighbours.
+        val exponent = ceil(ln(value) / ln(2.0))
+        val power = 2.0.pow(exponent)
+        val below = 2.0.pow(exponent - 1)
+        return if (power < value) 2.0.pow(exponent + 1) else if (below >= value) below else power
+    }
 
     /**
      * Returns the largest power of two less than or equal to [value]
@@ -287,8 +295,13 @@ public object MathUtils {
      *
      * @return The largest power of two that is less than or equal to the given number.
      */
-    public fun floorPowerOfTwo(value: Double): Double =
-        2.0.pow(floor(ln(value) / ln(2.0)))
+    public fun floorPowerOfTwo(value: Double): Double {
+        // See ceilPowerOfTwo.
+        val exponent = floor(ln(value) / ln(2.0))
+        val power = 2.0.pow(exponent)
+        val above = 2.0.pow(exponent + 1)
+        return if (power > value) 2.0.pow(exponent - 1) else if (above <= value) above else power
+    }
 
     /**
      * Denormalizes [value] according to the component storage [type].

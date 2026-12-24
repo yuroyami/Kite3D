@@ -431,9 +431,13 @@ public class Ray(
      * Intersects this ray with the triangle `(a, b, c)`, writing the intersection
      * point into [target].
      *
-     * The test is watertight: a ray that crosses an edge or a corner shared by two
-     * triangles hits at least one of them. A triangle with no area and a zero
-     * [direction] give no hit, nor does a ray that lies in the triangle's plane.
+     * No ray passes between two triangles that meet at an edge, or through a closed
+     * surface at a corner. A ray that only grazes an outer edge can still miss.
+     *
+     * A zero [direction] and a triangle with two equal corners give no hit. When the
+     * three corners are on one line, or the ray lies in the triangle's plane, the result
+     * can be `null` or a point, and that point can be off the triangle. `NaN` in the
+     * input can give a hit at `NaN`.
      *
      * @param backfaceCulling if `true`, backfacing triangles are not intersected.
      * @param a The first vertex of the triangle.

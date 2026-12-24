@@ -25,26 +25,35 @@ All notable changes to Kite3D are recorded here. The format follows
 ### Fixed
 
 - `MathUtils.randInt` returned values outside the interval when it was wider than `Int.MAX_VALUE`.
-- `Camera` gave `NaN` for every point when `up` was along the z axis and its length was not 1.
+- `Camera` gave `NaN` for every point when it looked along the z axis, `up` was on the same axis,
+  and the length of `up` was not 1. With `up` along any other line of sight, the picture could come
+  out skewed. The camera picks a direction for up now.
 - `Camera.lookAt` read a vector it had already overwritten when it was given the camera's own
   `position` or `target`.
 - `round()` on the vectors, and the other functions that round as JavaScript does, returned 1 for
   0.49999999999999994 and were off by one for odd numbers above 2^52.
 - `Triangle.getInterpolatedAttribute` read a fourth component, so it threw for an attribute with
   three.
-- `ColorManagement.getMatrix` multiplied its two matrices in the wrong order. The result now
-  matches what `convert` does.
 
 Fixes that three.js made after r184:
 
 - `Ray.intersectTriangle` could let a ray pass between two triangles that share an edge. It uses
-  the watertight algorithm of r186 now. A hit point can differ from r184's in the last digits.
+  the watertight algorithm of r186 now. A hit point can differ from r184's in the last digits. A
+  ray in the plane of the triangle, a triangle whose corners are on one line, and `NaN` in the
+  input gave `null` before, and can give a point now, as in r186.
 - `Ray.intersectSphere` (r186), `Sphere.containsPoint`, `Sphere.intersectsSphere` and
-  `Box3.intersectsSphere` (r188) treated an empty sphere as one with radius 1.
+  `Box3.intersectsSphere` (r188) squared the negative radius of an empty sphere, so it could
+  contain points, intersect and be hit.
 - `Triangle.closestPointToPoint` gave `NaN` when `a` and `b` were the same point (r187).
 - `Line3.distanceSqToLine3` wrote a wrong point into `c1` when both segments were points (r187).
 - `Vector4.setAxisAngleFromQuaternion` gave `NaN` when rounding left `w` just outside -1 to 1
   (r188).
+- `ColorManagement.getMatrix` multiplied its two matrices in the wrong order (r187). The result now
+  matches what `convert` does.
+- `Color.lerpHSL` went through the hues between red and the other colour when one of the two was a
+  grey (r188).
+- `MathUtils.ceilPowerOfTwo` and `floorPowerOfTwo` were wrong by a factor of two for some exact
+  powers, such as 2^29 (r188), and `isPowerOfTwo(Int.MIN_VALUE)` was `true` (r186).
 
 ### Differences from three.js r184
 
@@ -55,8 +64,8 @@ Fixes that three.js made after r184:
 - `Ray.distanceSqToSegment` never returns a negative number, and is right for a segment parallel to
   the ray. In three.js, rounding can take the result just below 0, and for about one parallel
   segment in eight it gives a distance that is far too large.
-- `ColorManagement.getMatrix` gives the matrix from the source to the target. In three.js, the
-  internal `_getMatrix` multiplies the other way round.
+- `MathUtils.seededRandom` keeps its seed in 32 bits. three.js lets it grow past 2^53, so the two
+  sequences part after some 4.9 million draws. This is not new either.
 - `Camera` is not three.js's `Camera`. It has no counterpart there.
 
 ### Build

@@ -435,8 +435,9 @@ public class Vector2(
      * Returns the angle of this vector relative to the positive x-axis, in radians,
      * in `[0, 2*PI]`.
      *
-     * The result is exactly `2*PI`, not `0`, when `x` is positive and `y` is `-0.0` or
-     * a negative number so small that the sum rounds up.
+     * The result is exactly `2*PI`, not `0`, when `x` is `0.0` or positive and `y`
+     * is `-0.0`, or when `x` is positive and `y` is so little below `0` that the sum
+     * rounds up.
      *
      * @return The angle in radians.
      */
