@@ -18,7 +18,8 @@ internal fun matrixEquals4(a: Matrix4, b: Matrix4, tolerance: Double = 0.0001): 
     if (a.elements.size != b.elements.size) return false
     for (i in a.elements.indices) {
         val delta = abs(a.elements[i] - b.elements[i])
-        if (delta > tolerance) return false
+        // Written so that NaN fails too: NaN > tolerance is false.
+        if (!(delta <= tolerance)) return false
     }
     return true
 }

@@ -25,7 +25,8 @@ class Matrix3Test {
         if (ae.size != be.size) return false
         for (i in ae.indices) {
             val delta = abs(ae[i] - be[i])
-            if (delta > tolerance) return false
+            // Written so that NaN fails too: NaN > tolerance is false.
+            if (!(delta <= tolerance)) return false
         }
         return true
     }

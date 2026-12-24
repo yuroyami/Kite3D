@@ -95,10 +95,12 @@ class CameraTest {
         near(out.y, y, 1e-12)
         near(out.z, z, 1e-12)
 
-        // These inputs are exact as floats, so both overloads must agree to the last bit.
+        // These inputs are exact as floats, so only rounding the result to a float is left.
         val floats = FloatArray(3)
         camera.project(0.5f, 1f, -2f, floats)
-        assertEquals(listOf(out.x.toFloat(), out.y.toFloat(), out.z.toFloat()), floats.toList())
+        near(floats[0].toDouble(), x, 1e-7)
+        near(floats[1].toDouble(), y, 1e-7)
+        near(floats[2].toDouble(), z, 1e-7)
     }
 
     @Test

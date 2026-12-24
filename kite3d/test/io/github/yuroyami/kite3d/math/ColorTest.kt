@@ -455,7 +455,8 @@ class ColorTest {
         val c = Color()
         val c2 = Color(0xF5FFFA)
         c.copy(c2)
-        assertTrue(c.getHex() == c2.getHex(), "Hex c: ${c.getHex()} Hex c2: ${c2.getHex()}")
+        assertEquals(0xF5FFFA, c.getHex(), "Hex c")
+        assertEquals(0xF5FFFA, c2.getHex(), "Hex c2")
     }
 
     // No copyColorString test: it needs Color('ivory'), and Kite3D has no color names.

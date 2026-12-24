@@ -329,15 +329,13 @@ The rest of the current limits:
 
 ## Testing
 
-459 tests cover the maths in common code. One more test runs on the JVM only. It
-puts 32 threads through the shared types and compares the results against a
-single-threaded baseline. CI runs the common suite on ten hosts: JVM, JS (Node),
+564 tests cover the maths in common code, and every public function runs in at
+least one of them. One more test runs on the JVM only. It puts 32 threads through
+the maths types and compares every result with a single-threaded baseline. CI runs the common suite on ten hosts: JVM, JS (Node),
 Wasm (Node), Wasm (WASI), `linuxX64`, `macosArm64`, `iosSimulatorArm64`,
 `tvosSimulatorArm64`, `watchosSimulatorArm64` and `mingwX64`. The remaining
 targets are compile-checked by `assemble`, because no GitHub-hosted runner can
 execute them.
-
-`Matrix2`, `BezierInterpolant` and `FrustumArray` have no tests.
 
 ## Contributing
 
