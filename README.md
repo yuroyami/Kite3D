@@ -330,7 +330,7 @@ The rest of the current limits:
 
 ## Testing
 
-574 tests cover the maths in common code, and every public function runs in at
+575 tests cover the maths in common code, and every public function runs in at
 least one of them. Two more run on the JVM only. One of them puts 32 threads
 through the maths types and compares every result with a single-threaded baseline.
 

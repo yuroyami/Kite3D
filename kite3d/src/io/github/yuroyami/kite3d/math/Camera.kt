@@ -118,7 +118,8 @@ public class Camera {
         if (Vector3().crossVectors(unitUp, back).lengthSq() < 1e-16) {
             // An axis across the line of sight. On the x, y and z axes it gives the roll of lookAt.
             val side = if (unitUp.dot(back) < 0) 1.0 else -1.0
-            return if (abs(back.z) > 0.9) Vector3(side, 0.0, 0.0) else Vector3(0.0, 0.0, side)
+            // Chosen by up, which does not carry the rounding of a moving eye.
+            return if (abs(unitUp.z) > 0.9) Vector3(side, 0.0, 0.0) else Vector3(0.0, 0.0, side)
         }
         return if (largest in 1e-100..1e100) up else unitUp
     }

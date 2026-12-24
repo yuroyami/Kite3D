@@ -153,6 +153,21 @@ class CameraTest {
     }
 
     @Test
+    fun anUpAlongAnAxisOfSightGivesTheRollOfThreeJs() {
+        val expected = mapOf(
+            Vector3(1.0, 0.0, 0.0) to Vector3(0.0, -1.0, 0.0),
+            Vector3(0.0, 1.0, 0.0) to Vector3(1.0, 0.0, 0.0),
+            Vector3(0.0, 0.0, 1.0) to Vector3(0.0, 1.0, 0.0),
+        )
+        for ((axis, right) in expected) for (side in listOf(1.0, -1.0)) for (sign in listOf(1.0, -1.0)) {
+            val eye = axis.clone().multiplyScalar(3.71 * side)
+            val m = Camera().lookAt(eye, Vector3(), axis.clone().multiplyScalar(sign)).updateMatrices().viewMatrix
+            val wanted = right.clone().multiplyScalar(sign)
+            assertNear(wanted.toArray(), listOf(m.elements[0], m.elements[4], m.elements[8]), 1e-9, "eye $eye, up $sign")
+        }
+    }
+
+    @Test
     fun anOrbitCameraKeepsItsRollAtThePoles() {
         for (theta in listOf(0.0, 1.0, 2.0, 3.0, -2.5)) for (phi in listOf(0.0, PI)) {
             val eye = Vector3().setFromSpherical(Spherical(10.0, phi, theta).makeSafe())

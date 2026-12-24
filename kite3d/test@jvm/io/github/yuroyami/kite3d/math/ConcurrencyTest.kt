@@ -19,7 +19,7 @@ class ConcurrencyTest {
 
     /**
      * Calls most of the methods whose three.js versions share a scratch object, on instances of
-     * its own. Each value depends on [seed], so a mix-up with another thread changes the result.
+     * its own. Most values depend on [seed], so a mix-up with another thread changes the result.
      */
     private fun compute(seed: Int): List<Double> {
         val s = seed + 1.0
@@ -81,7 +81,8 @@ class ConcurrencyTest {
 
         out.add(if (ray.intersectsBox(box)) 1.0 else 0.0)
         add(ray.clone().recast(s).origin)
-        out.add(if (triangle.containsPoint(centroid)) 1.0 else 0.0)
+        // How many of these points lie inside depends on the seed.
+        out.add((0..40).count { triangle.containsPoint(a.clone().lerp(centroid, it / (10.0 + s))) }.toDouble())
         out.add(if (triangle.isFrontFacing(ray.direction)) 1.0 else 0.0)
         add(triangle.getPlane(Plane()).intersectLine(Line3(ray.origin, ray.at(100.0, Vector3())), Vector3()))
         val around = Sphere().setFromPoints(listOf(a, b, c))
