@@ -84,7 +84,8 @@ public class Frustum(
      *
      * @param m The projection matrix.
      * @param coordinateSystem The coordinate system.
-     * @param reversedDepth Whether to use a reversed depth.
+     * @param reversedDepth Whether [m] maps the near plane to `1` and the far plane to
+     *   `0`. When `true`, [coordinateSystem] is not used.
      * @return A reference to this frustum.
      */
     public fun setFromProjectionMatrix(
@@ -124,6 +125,11 @@ public class Frustum(
     /**
      * Returns `true` if the given bounding sphere is intersecting this frustum.
      *
+     * This is a fast, conservative test. It can return `true` for a sphere that is
+     * outside the frustum, when no single plane separates the two. It does not return
+     * `false` for one that is inside, so it is safe for culling. Check
+     * [Sphere.isEmpty] first: an empty sphere can also give `true`.
+     *
      * @param sphere The bounding sphere to test.
      * @return Whether the bounding sphere is intersecting this frustum or not.
      */
@@ -145,6 +151,11 @@ public class Frustum(
 
     /**
      * Returns `true` if the given bounding box is intersecting this frustum.
+     *
+     * This is a fast, conservative test. It can return `true` for a box that is outside
+     * the frustum, when no single plane separates the two. It does not return `false`
+     * for one that is inside, so it is safe for culling. Check [Box3.isEmpty] first: an
+     * empty box can give `true` or `false`, depending on the frustum.
      *
      * @param box The bounding box to test.
      * @return Whether the bounding box is intersecting this frustum or not.

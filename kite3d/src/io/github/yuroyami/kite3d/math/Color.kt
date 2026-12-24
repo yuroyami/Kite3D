@@ -11,6 +11,9 @@ import kotlin.math.floor
  * The result of [Color.getHSL]: hue, saturation and lightness, each in `[0, 1]`.
  * Mirrors the `{ h, s, l }` target object three.js writes into.
  *
+ * Instances are **mutable** and **not thread-safe**. Use each instance from one
+ * thread only.
+ *
  * @property h The hue, in `[0, 1]`.
  * @property s The saturation, in `[0, 1]`.
  * @property l The lightness, in `[0, 1]`.

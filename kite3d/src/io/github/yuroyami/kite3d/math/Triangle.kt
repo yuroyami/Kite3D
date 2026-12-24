@@ -159,7 +159,8 @@ public class Triangle(
 
         /**
          * Computes the value barycentrically interpolated for the given attribute
-         * and indices.
+         * and indices. Reads the `x`, `y` and `z` of each vertex. For an attribute with
+         * two or four components, use the overload with a [Vector2] or [Vector4] target.
          *
          * @param attr The attribute to interpolate.
          * @param i1 Index of first vertex.
@@ -256,13 +257,14 @@ public class Triangle(
         }
 
         /**
-         * Returns `true` if the triangle is oriented towards the given direction.
+         * Returns `true` if the triangle is front facing when viewed along the given
+         * direction, that is, its normal points against [direction].
          *
          * @param a The first corner of the triangle.
          * @param b The second corner of the triangle.
          * @param c The third corner of the triangle.
          * @param direction The (normalized) direction vector.
-         * @return Whether the triangle is oriented towards the given direction or not.
+         * @return Whether the triangle is front facing or not.
          */
         public fun isFrontFacing(a: Vector3, b: Vector3, c: Vector3, direction: Vector3): Boolean {
             val v0 = Vector3()
@@ -423,10 +425,11 @@ public class Triangle(
     public fun containsPoint(point: Vector3): Boolean = containsPoint(point, a, b, c)
 
     /**
-     * Returns `true` if the triangle is oriented towards the given direction.
+     * Returns `true` if the triangle is front facing when viewed along the given
+     * direction, that is, its normal points against [direction].
      *
      * @param direction The (normalized) direction vector.
-     * @return Whether the triangle is oriented towards the given direction or not.
+     * @return Whether the triangle is front facing or not.
      */
     public fun isFrontFacing(direction: Vector3): Boolean = isFrontFacing(a, b, c, direction)
 

@@ -247,6 +247,10 @@ public class Box3(
     /**
      * Returns `true` if [box] intersects this box (touching edges count).
      *
+     * A box emptied with [makeEmpty] intersects nothing. A box that is empty because
+     * its bounds crossed (for example after a negative [expandByScalar]) can still give
+     * `true`, so check [isEmpty] first when that can happen.
+     *
      * @return Whether the given bounding box intersects with this bounding box.
      */
     public fun intersectsBox(box: Box3): Boolean =
@@ -256,7 +260,10 @@ public class Box3(
             box.max.z >= min.z && box.min.z <= max.z
 
     /**
-     * Returns `true` if [sphere] intersects this box.
+     * Returns `true` if [sphere] intersects this box. An empty sphere intersects
+     * nothing. An empty box is not checked for, except that one emptied with
+     * [makeEmpty] is infinitely far from every sphere; check [isEmpty] first when the
+     * bounds can have crossed.
      *
      * @return Whether the given bounding sphere intersects with this bounding box.
      */
@@ -381,7 +388,9 @@ public class Box3(
 
     /**
      * Returns the Euclidean distance from [point] to the nearest edge of this box
-     * (`0` if inside). An empty box yields `+Infinity`.
+     * (`0` if inside). A box emptied with [makeEmpty] yields `+Infinity`. A box that is
+     * empty because its bounds crossed gives a finite distance with no meaning, so
+     * check [isEmpty] first when that can happen.
      *
      * @return The euclidean distance.
      */

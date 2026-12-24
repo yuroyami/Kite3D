@@ -474,7 +474,8 @@ public class Vector3(
     }
 
     /**
-     * Clamps this vector's length into `[min, max]`.
+     * Clamps this vector's length into `[min, max]`. A zero vector has no direction,
+     * so it stays at length `0` even when [min] is greater.
      *
      * @param min The minimum value the vector length will be clamped to.
      * @param max The maximum value the vector length will be clamped to.
@@ -582,7 +583,8 @@ public class Vector3(
     public fun normalize(): Vector3 = divideScalar(length().orOne())
 
     /**
-     * Sets this vector's length to [length], preserving direction.
+     * Sets this vector's length to [length], preserving direction. A zero vector has
+     * no direction, so it stays at length `0`.
      *
      * @return A reference to this vector.
      */
@@ -640,7 +642,7 @@ public class Vector3(
     }
 
     /**
-     * Projects this vector onto [v].
+     * Projects this vector onto [v]. Projecting onto a zero vector gives `(0, 0, 0)`.
      *
      * @return A reference to this vector.
      */
@@ -693,7 +695,8 @@ public class Vector3(
     }
 
     /**
-     * Returns the angle between this vector and [v], in radians.
+     * Returns the angle between this vector and [v], in radians. The angle to or from
+     * a zero vector is `PI / 2`.
      *
      * @return The angle in radians.
      */

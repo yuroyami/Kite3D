@@ -255,7 +255,8 @@ public class Vector2(
     public fun divideScalar(scalar: Double): Vector2 = multiplyScalar(1.0 / scalar)
 
     /**
-     * Multiplies this vector by the 3x3 matrix [m].
+     * Multiplies this vector, taken as `(x, y, 1)`, by the 3x3 matrix [m]. The bottom
+     * row of [m] is ignored: there is no division by a third component.
      *
      * @return A reference to this vector.
      */
@@ -320,7 +321,8 @@ public class Vector2(
     }
 
     /**
-     * Clamps this vector's length into `[min, max]`.
+     * Clamps this vector's length into `[min, max]`. A zero vector has no direction,
+     * so it stays at length `0` even when [min] is greater.
      *
      * @param min The minimum value the vector length will be clamped to.
      * @param max The maximum value the vector length will be clamped to.
@@ -431,14 +433,18 @@ public class Vector2(
 
     /**
      * Returns the angle of this vector relative to the positive x-axis, in radians,
-     * in `[0, 2*PI)`.
+     * in `[0, 2*PI]`.
+     *
+     * The result is exactly `2*PI`, not `0`, when `x` is positive and `y` is `-0.0` or
+     * a negative number so small that the sum rounds up.
      *
      * @return The angle in radians.
      */
     public fun angle(): Double = atan2(-y, -x) + PI
 
     /**
-     * Returns the angle between this vector and [v], in radians.
+     * Returns the angle between this vector and [v], in radians. The angle to or from
+     * a zero vector is `PI / 2`.
      *
      * @return The angle in radians.
      */
@@ -476,7 +482,8 @@ public class Vector2(
     public fun manhattanDistanceTo(v: Vector2): Double = abs(x - v.x) + abs(y - v.y)
 
     /**
-     * Sets this vector's length to [length], preserving direction.
+     * Sets this vector's length to [length], preserving direction. A zero vector has
+     * no direction, so it stays at length `0`.
      *
      * @return A reference to this vector.
      */

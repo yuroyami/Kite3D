@@ -111,7 +111,7 @@ public class Sphere(
 
     /**
      * Returns `true` if this sphere contains the given [point] inclusive of the
-     * surface of the sphere.
+     * surface of the sphere. An empty sphere contains nothing.
      *
      * @return Whether this sphere contains the given point or not.
      */
@@ -129,7 +129,8 @@ public class Sphere(
         point.distanceTo(center) - radius
 
     /**
-     * Returns `true` if this sphere intersects with the given one [sphere].
+     * Returns `true` if this sphere intersects with the given one [sphere]. An empty
+     * sphere intersects nothing.
      *
      * @return Whether this sphere intersects with the given one or not.
      */
@@ -162,6 +163,9 @@ public class Sphere(
      * Clamps a [point] within the sphere, writing the result into [target]. If the
      * point is outside the sphere, it is clamped to the closest point on the edge
      * of the sphere. Points already inside the sphere are not affected.
+     *
+     * An empty sphere has no closest point. Check [isEmpty] first: the result for a
+     * negative radius has no meaning.
      *
      * @return [target].
      */

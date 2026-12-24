@@ -195,9 +195,13 @@ public object ColorManagement {
     }
 
     /**
-     * Copies `spaces[sourceColorSpace].toXYZ` into [targetMatrix] and multiplies it
-     * by `spaces[targetColorSpace].fromXYZ`, producing the source->target RGB
-     * transform.
+     * Writes the matrix that converts linear RGB in [sourceColorSpace] to linear RGB
+     * in [targetColorSpace] into [targetMatrix]: `fromXYZ` of the target times `toXYZ`
+     * of the source. Applying it gives the same result as [convert] does between two
+     * spaces with a linear transfer; transfer functions are not part of a matrix.
+     *
+     * This differs from three.js, whose `_getMatrix` multiplies the two the other way
+     * round.
      *
      * @return The [targetMatrix].
      */

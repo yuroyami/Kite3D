@@ -26,6 +26,9 @@ public enum class InterpolantEnding {
 /**
  * Settings that an interpolant may read.
  *
+ * Instances are **mutable** and **not thread-safe**. Use each instance from one
+ * thread only.
+ *
  * - [CubicInterpolant] reads [endingStart] and [endingEnd].
  * - [BezierInterpolant] reads [inTangents] and [outTangents], packed as
  *   `[time, value]` pairs per keyframe per component. If either is `null`, it

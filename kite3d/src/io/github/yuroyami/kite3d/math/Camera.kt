@@ -13,9 +13,18 @@ import kotlin.math.tan
  * Set the projection with one of the `set` functions, place the camera with [lookAt], then call
  * [updateMatrices]. Call it again after any change. [project] allocates nothing, because it only
  * reads the combined matrix.
- * Results are normalised device coordinates, minus one to one on each axis, with y up. The
- * camera looks down its own negative z, the three.js convention, so a point in front of a camera
+ *
+ * Results are normalised device coordinates with y up. A point is in view when x, y and z are
+ * all from minus one to one, so check z too before drawing at x and y:
+ *
+ * - A point behind a perspective camera comes back mirrored, often with x and y that are on
+ *   the screen. Its z is above one.
+ * - A point beside the eye, in the plane the camera stands in, gives infinity or `NaN`.
+ *
+ * The camera looks down its own negative z, the three.js convention, so a point in front of a camera
  * at z = 10 has a smaller z than 10.
+ *
+ * The camera is **mutable** and **not thread-safe**. Use each instance from one thread only.
  */
 public class Camera {
     public val position: Vector3 = Vector3(0.0, 0.0, 1.0)
@@ -57,6 +66,14 @@ public class Camera {
         return this
     }
 
+    /**
+     * Places the camera at [eye], looking at [target], with [up] pointing up on the screen. The
+     * three vectors are copied, and can be this camera's own. Takes effect at the next
+     * [updateMatrices].
+     *
+     * [up] can have any length above zero. A zero [up] gives `NaN` for every point. An [up] along
+     * the line of sight leaves the roll undefined, and the camera picks one.
+     */
     public fun lookAt(eye: Vector3, target: Vector3, up: Vector3): Camera {
         // Read every argument first: a caller may pass this camera's own vectors.
         val tx = target.x; val ty = target.y; val tz = target.z

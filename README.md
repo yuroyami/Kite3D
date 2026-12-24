@@ -210,7 +210,8 @@ val camera = Camera()
     .updateMatrices()
 
 val out = Vector3()
-camera.project(Vector3(1.0, 0.0, 0.0), out)   // normalised device coordinates, minus one to one
+camera.project(Vector3(1.0, 0.0, 0.0), out)   // normalised device coordinates
+val inView = out.x in -1.0..1.0 && out.y in -1.0..1.0 && out.z in -1.0..1.0
 val screenX = (out.x + 1.0) * 0.5 * widthPx
 val screenY = (1.0 - out.y) * 0.5 * heightPx
 
@@ -218,6 +219,10 @@ val screenY = (1.0 - out.y) * 0.5 * heightPx
 val xyz = FloatArray(3)
 camera.project(1f, 0f, 0f, xyz)
 ```
+
+Check `inView` before you draw. A point behind the camera comes back mirrored, often with an x and
+y that are on the screen, and only its z (above 1) gives it away. A point beside the eye, in the
+plane the camera stands in, gives infinity or `NaN`.
 
 `Camera` holds a projection and a view and multiplies them once in `updateMatrices()`. Call it
 again after moving the camera or changing the projection. It is not an `Object3D`: there is no
@@ -293,15 +298,15 @@ Some methods are missing, because they need types that Kite3D does not have:
 
 | Missing | Use instead |
 | --- | --- |
-| `Vector3.project`, `Vector3.unproject` | Use `Camera.project`. To unproject, invert `Camera.viewProjectionMatrix` and apply it with `Vector3.applyMatrix4`. |
+| `Vector3.project`, `Vector3.unproject` | Use `Camera.project`. To unproject, invert a copy, `camera.viewProjectionMatrix.clone().invert()`, and apply it with `Vector3.applyMatrix4`. |
 | `Box3.setFromObject`, `Box3.expandByObject` | Collect the points or boxes yourself, then call `setFromPoints`, `expandByPoint` or `union`. |
 | `Frustum.intersectsObject`, `Frustum.intersectsSprite` | Read the object's bounding box or sphere yourself, then call `Frustum.intersectsBox` or `Frustum.intersectsSphere`. |
 
 The rest of the current limits:
 
 - `FrustumArray` is public but does almost nothing. Only `clone()` and
-  `coordinateSystem` are available. Every intersection method and
-  `setFromArrayCamera` is missing. Use `Frustum` for culling.
+  `coordinateSystem` are available. Every intersection method is
+  missing. Use `Frustum` for culling.
 - `Color` cannot read CSS strings. `setStyle`, `setColorName`, `getStyle` and
   `Color.NAMES` are missing, so you cannot build a colour from `"#ff0000"` or
   `"red"`. Use the `Int` hex constructor, three `Double` values, or `setHSL`.
@@ -313,8 +318,9 @@ The rest of the current limits:
   slightly between JavaScript, the JVM and native `libm`. The same call can
   return a slightly different `Double` on another target. Compare results with a
   tolerance.
-- No instance is thread-safe. `ColorManagement` is not thread-safe either,
-  because it holds the global `enabled` and `workingColorSpace` values. Separate
+- No instance is thread-safe. Two objects also hold global state:
+  `ColorManagement` (`enabled`, `workingColorSpace` and `spaces`) and
+  `MathUtils`, whose `seededRandom` has one seed for the whole program. Separate
   instances are safe to use at the same time on different threads. A JVM
   concurrency test checks that.
 - The API can still change before 1.0. Explicit API mode and a committed ABI

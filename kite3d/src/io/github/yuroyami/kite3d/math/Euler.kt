@@ -266,6 +266,9 @@ public class Euler(
      * are assigned to the x, y and z components; an optional fourth entry (an
      * [EulerOrder]) defines the order.
      *
+     * The angles can be any [Number] type. Every entry is read before anything is
+     * written, so an array that throws leaves this instance as it was.
+     *
      * @return A reference to this Euler instance.
      */
     public fun fromArray(array: List<Any>): Euler {

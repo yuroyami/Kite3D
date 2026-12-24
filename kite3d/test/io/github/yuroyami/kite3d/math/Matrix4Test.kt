@@ -429,6 +429,7 @@ class Matrix4Test {
         assertTrue(a.determinant() == 76.0, "Passed!")
     }
 
+    // From three.js r185, like the method: r184 has no determinantAffine.
     @Test
     fun determinantAffine() {
         // for affine matrices (the typical object world matrix), the 3x3 result

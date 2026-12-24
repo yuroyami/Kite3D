@@ -228,6 +228,10 @@ public object MathUtils {
     /**
      * Returns a deterministic pseudo-random float in `[0, 1)` (Mulberry32).
      *
+     * **Not thread-safe.** There is one seed for the whole program. Calls from several
+     * threads can lose updates, and a seed set on one thread changes the sequence on
+     * every other, so the sequence is repeatable only when one thread uses it.
+     *
      * @param s Optional integer seed. When given, (re)seeds the generator.
      * @return A random float.
      */

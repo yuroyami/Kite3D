@@ -1,6 +1,6 @@
 /*
  * Copyright © 2026 yuroyami. MIT.
- * Ported to Kotlin for Kite3D from three.js r184 test/unit/src/math/interpolants/CustomInterpolant.tests.js (MIT).
+ * Ported to Kotlin for Kite3D from three.js r185 test/unit/src/math/interpolants/CustomInterpolant.tests.js (MIT).
  */
 package io.github.yuroyami.kite3d.math.interpolants
 

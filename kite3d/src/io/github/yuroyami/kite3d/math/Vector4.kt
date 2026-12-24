@@ -352,6 +352,10 @@ public class Vector4(
      * Sets the `x`, `y` and `z` components of this vector to the quaternion [q]'s
      * axis and `w` to the angle.
      *
+     * [q] must be normalized. Rounding can leave the product of two unit quaternions
+     * with a `w` just outside `[-1, 1]`; `w` is clamped, so that gives the angle `0`
+     * (or `2*PI`) and not `NaN`. For an angle near `0` the axis is set to `(1, 0, 0)`.
+     *
      * @return A reference to this vector.
      */
     public fun setAxisAngleFromQuaternion(q: Quaternion): Vector4 {
@@ -384,6 +388,10 @@ public class Vector4(
      * Sets the `x`, `y` and `z` components of this vector to the axis of rotation
      * and `w` to the angle, from the 4x4 matrix [m] (whose upper-left 3x3 is
      * assumed to be a pure rotation matrix).
+     *
+     * A matrix whose off-diagonal terms are all within `0.01` of symmetric counts as
+     * no rotation, so a small angle (about `0.005` radians or less) gives exactly `0`
+     * with the axis `(1, 0, 0)`.
      *
      * @return A reference to this vector.
      */
@@ -586,7 +594,8 @@ public class Vector4(
     }
 
     /**
-     * Clamps this vector's length into `[min, max]`.
+     * Clamps this vector's length into `[min, max]`. A zero vector has no direction,
+     * so it stays at length `0` even when [min] is greater.
      *
      * @param min The minimum value the vector length will be clamped to.
      * @param max The maximum value the vector length will be clamped to.
@@ -699,7 +708,8 @@ public class Vector4(
     public fun normalize(): Vector4 = divideScalar(length().orOne())
 
     /**
-     * Sets this vector's length to [length], preserving direction.
+     * Sets this vector's length to [length], preserving direction. A zero vector has
+     * no direction, so it stays at length `0`.
      *
      * @return A reference to this vector.
      */

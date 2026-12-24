@@ -14,7 +14,9 @@ import kotlin.math.sqrt
  * The clip-space coordinate convention a projection matrix targets.
  *
  * Used by [Matrix4.makePerspective] and [Matrix4.makeOrthographic]. [WebGL] maps
- * clip-space z to `[-1, 1]`. [WebGPU] maps it to `[0, 1]`.
+ * clip-space z to `[-1, 1]`, near to far. [WebGPU] maps it to `[0, 1]`. Both ranges
+ * are for `reversedDepth = false`: with `true`, the near plane maps to `1` and the far
+ * plane to `0` for either system.
  */
 public enum class CoordinateSystem {
     WebGL,
@@ -147,7 +149,8 @@ public class Matrix4 {
 
     /**
      * Sets the upper 3x3 elements of this matrix to the values of the given 3x3
-     * matrix [m].
+     * matrix [m], and the rest to the identity: the translation and the bottom row are
+     * reset.
      *
      * @return A reference to this matrix.
      */
@@ -165,7 +168,9 @@ public class Matrix4 {
     }
 
     /**
-     * Extracts the basis of this matrix into the three axis vectors provided.
+     * Extracts the basis of this matrix into the three axis vectors provided. If the
+     * upper-left 3x3 has a zero determinant (for example, one axis is scaled to `0`),
+     * they become the unit axes instead.
      *
      * @param xAxis The basis's x axis.
      * @param yAxis The basis's y axis.
@@ -209,7 +214,8 @@ public class Matrix4 {
 
     /**
      * Extracts the rotation component of the given matrix [m] into this matrix's
-     * rotation component.
+     * rotation component. If the upper-left 3x3 of [m] has a zero determinant (for
+     * example, one axis is scaled to `0`), this matrix becomes the identity.
      *
      * Note: this method does not support reflection matrices.
      *
@@ -547,6 +553,9 @@ public class Matrix4 {
      * When the bottom row is `[0, 0, 0, 1]` (an affine matrix, such as a world
      * matrix), the result equals [determinant] and costs less. For a projection
      * matrix the two values usually differ.
+     *
+     * This is a three.js r185 method. [decompose], [extractRotation] and [extractBasis]
+     * use it, as they do in r185, so they ignore the bottom row.
      *
      * @return The determinant of the upper-left 3x3 block.
      */
@@ -918,6 +927,11 @@ public class Matrix4 {
      * Decomposes this matrix into its [position], rotation ([quaternion]) and
      * [scale] components and stores the result in the given objects.
      *
+     * If the upper-left 3x3 has a zero determinant (for example, one axis is scaled to
+     * `0`), the rotation cannot be recovered: [scale] becomes `(1, 1, 1)` and
+     * [quaternion] the identity. An object hidden by scaling it to `0` therefore comes
+     * back at full size.
+     *
      * Note: not all matrices are decomposable in this way. For example, if an object
      * has a non-uniformly scaled parent, then the object's world matrix may not be
      * decomposable, and this method may not be appropriate.
@@ -987,7 +1001,8 @@ public class Matrix4 {
      * @param near The distance from the camera to the near plane.
      * @param far The distance from the camera to the far plane.
      * @param coordinateSystem The target clip-space coordinate system.
-     * @param reversedDepth Whether to use a reversed depth.
+     * @param reversedDepth Whether to use a reversed depth: the near plane maps to `1`
+     *   and the far plane to `0`, whatever [coordinateSystem] is.
      * @return A reference to this matrix.
      */
     public fun makePerspective(
@@ -1046,7 +1061,8 @@ public class Matrix4 {
      * @param near The distance from the camera to the near plane.
      * @param far The distance from the camera to the far plane.
      * @param coordinateSystem The target clip-space coordinate system.
-     * @param reversedDepth Whether to use a reversed depth.
+     * @param reversedDepth Whether to use a reversed depth: the near plane maps to `1`
+     *   and the far plane to `0`, whatever [coordinateSystem] is.
      * @return A reference to this matrix.
      */
     public fun makeOrthographic(

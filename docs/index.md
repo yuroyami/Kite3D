@@ -109,6 +109,15 @@ clip-space depth in the range -1 to 1. Pass `CoordinateSystem.WebGPU` for the 0
 to 1 range that Metal, Vulkan and WebGPU use. The wrong value here is the usual
 cause of geometry that culls at the wrong distance.
 
+All three also take `reversedDepth`. With `true`, the near plane maps to 1 and the
+far plane to 0, whichever coordinate system you pass:
+
+| | Near | Far |
+| --- | --- | --- |
+| `WebGL` | -1 | 1 |
+| `WebGPU` | 0 | 1 |
+| either, with `reversedDepth = true` | 1 | 0 |
+
 ## Testing
 
 459 tests cover the library in common code. They run on JVM, JS (Node), macOS
