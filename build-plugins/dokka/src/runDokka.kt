@@ -258,6 +258,8 @@ private data class DokkaSourceSet(
     val includes: List<String>,
     val sourceLinks: List<SourceLink>,
     val reportUndocumented: Boolean,
+    // Interpolant's extension points are protected, and Dokka documents public members only by default.
+    val documentedVisibilities: List<String> = listOf("PUBLIC", "PROTECTED"),
 )
 
 @Serializable

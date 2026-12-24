@@ -31,6 +31,11 @@ repositories:
     publish: true
     resolve: false
 
+# The toolchain adds the stdlib by itself, but only as a runtime dependency in the POM. Vector3 and
+# others implement a stdlib interface, so Java code needs it to compile. Keep it at settings.kotlin.version.
+dependencies:
+  - org.jetbrains.kotlin:kotlin-stdlib:2.5.0: exported
+
 settings:
   kotlin:
     # Keep abi-tools in build-plugins/abi-check/module.yaml at the same version.
@@ -60,6 +65,10 @@ settings:
         - id: yuroyami
           name: yuroyami
           url: https://github.com/yuroyami
+        # The maths is a port of three.js, whose licence asks for this notice in every copy.
+        - id: threejs
+          name: three.js authors
+          url: https://github.com/mrdoob/three.js
       scm:
         url: https://github.com/yuroyami/Kite3D
         connection: scm:git:git://github.com/yuroyami/Kite3D.git

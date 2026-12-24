@@ -79,6 +79,10 @@ Fixes that three.js made after r184:
   Kotlin 2.4.
 - The Wasm artifacts are `kite3d-wasm-js` and `kite3d-wasm-wasi`, the names that the Gradle build
   of 0.2.0 used. Gradle finds them through the module metadata.
+- The javadoc jars are empty placeholders, because the toolchain cannot fill them. The documentation
+  is at https://yuroyami.github.io/Kite3D/api/ and in the sources jars. It now includes the two
+  protected methods for subclasses of `Interpolant`.
+- The JVM jar contains the licence, and the POM names the three.js authors.
 
 ## [0.2.0] - 2026-09-12
 
