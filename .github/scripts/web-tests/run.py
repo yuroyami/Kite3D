@@ -18,7 +18,13 @@ HERE = Path(__file__).resolve().parent
 MODULES = ("kite3d",)
 PLATFORMS = ("js", "wasmJs", "wasmWasi")
 ARTIFACTS = ROOT / "build/artifacts/CompiledWebArtifact"
-CACHE = Path.home() / ("Library/Caches/JetBrains/Kotlin" if sys.platform == "darwin" else ".cache/JetBrains/Kotlin")
+CACHE = Path.home() / {
+    "darwin": "Library/Caches/JetBrains/Kotlin",
+    "win32": "AppData/Local/JetBrains/Kotlin",
+}.get(sys.platform, ".cache/JetBrains/Kotlin")
+# The wasmWasi module uses wasi.finalizeBindings and the final Wasm exception handling.
+# Older versions stop with a TypeError or a CompileError before the first test.
+WASI_NODE = (24, 15)
 
 
 def node():
@@ -26,10 +32,16 @@ def node():
     found = shutil.which("node")
     if found:
         return found
-    downloaded = sorted(glob.glob(str(CACHE / "extract.cache/*node-v*/bin/node")))
+    binary = "node.exe" if sys.platform == "win32" else "bin/node"
+    downloaded = sorted(glob.glob(str(CACHE / "extract.cache/*node-v*" / binary)))
     if downloaded:
         return downloaded[-1]
     raise RuntimeError(f"No node executable on PATH or in {CACHE}")
+
+
+def node_version(executable):
+    text = subprocess.run([executable, "--version"], check=True, text=True, stdout=subprocess.PIPE).stdout
+    return tuple(int(part) for part in re.findall(r"\d+", text)[:3])
 
 
 def run(*args, capture=False, env=None):
@@ -49,24 +61,34 @@ def js_tests(module, executable):
     run(executable, HERE / "runner.mjs", entry)
 
 
+def report(module, platform, output, exit_code):
+    """Prints the result of a Wasm run and raises unless every test ran and passed.
+
+    kotlin-test for Wasm reports in the TeamCity service message format, and Node exits with 0
+    even when tests fail. In that format, a quote inside a value is written |'.
+    """
+    started = len(re.findall(r"##teamcity\[testStarted ", output))
+    finished = len(re.findall(r"##teamcity\[testFinished ", output))
+    failures = len(re.findall(r"##teamcity\[testFailed ", output))
+    ignored = len(re.findall(r"##teamcity\[testIgnored ", output))
+    value = r"'((?:[^'|]|\|.)*)'"
+    for name, message in re.findall(rf"##teamcity\[testFailed name={value} message={value}", output):
+        print(f"Failed {name}: {message}", flush=True)
+    print(f"{module} {platform}: {finished - failures} passed, {failures} failed, {ignored} ignored", flush=True)
+    if started != finished:
+        print(f"{started} tests started, but only {finished} finished", flush=True)
+    if exit_code != 0 or failures or finished == 0 or started != finished:
+        print(output[-4000:], flush=True)
+        raise RuntimeError(f"{platform} tests of {module} failed")
+
+
 def wasm_tests(module, platform, executable):
     task = platform[0].upper() + platform[1:]
     kotlin("task", f":{module}:link{task}TestDebug")
     entry = ARTIFACTS / f"{module}{platform}Testdebug/kotlin-output/{module}_test.mjs"
     script = f"const tests = await import({entry.as_uri()!r}); tests.startUnitTests();"
     result = run(executable, "--input-type=module", "-e", script, capture=True)
-    # kotlin-test for Wasm reports in the TeamCity service message format.
-    output = result.stdout
-    finished = len(re.findall(r"##teamcity\[testFinished ", output))
-    failed = re.findall(r"##teamcity\[testFailed name='([^']*)' message='([^']*)'", output)
-    ignored = len(re.findall(r"##teamcity\[testIgnored ", output))
-    for name, message in failed:
-        print(f"Failed {name}: {message}", flush=True)
-    print(f"{module} {platform}: {finished - len(failed)} passed, {len(failed)} failed, {ignored} ignored", flush=True)
-    if result.returncode != 0 or finished == 0:
-        print(output[-4000:], flush=True)
-    if result.returncode != 0 or failed or finished == 0:
-        raise RuntimeError(f"{platform} tests of {module} failed")
+    report(module, platform, result.stdout, result.returncode)
 
 
 def main():
@@ -76,6 +98,11 @@ def main():
     args = parser.parse_args()
     platforms = args.platform or PLATFORMS
     executable = node()
+    version = node_version(executable)
+    if "wasmWasi" in platforms and version < WASI_NODE:
+        raise RuntimeError(
+            f"The wasmWasi tests need Node {'.'.join(map(str, WASI_NODE))} or newer, but {executable} is "
+            f"{'.'.join(map(str, version))}. Install a newer one, or leave wasmWasi out with --platform.")
     for module in MODULES:
         for platform in platforms:
             if platform == "js":

@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # release.yml runs these jobs before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
@@ -17,6 +19,8 @@ concurrency:
 env:
   KOTLIN_CLI_NO_WELCOME_BANNER: 1
 
+# Each job caches the toolchain downloads and ~/.konan, which holds the Kotlin/Native compilers and
+# sysroots, under its own key. A saved key is never replaced, and the jobs download different parts.
 jobs:
   # Tests for JVM, JS, Wasm and linuxX64, and the JVM ABI check.
   linux:
@@ -27,12 +31,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache the Kotlin Toolchain downloads
+      # The wasmWasi tests need Node 24.15 or newer, which the runner image may not have.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+
+      - name: Cache the Kotlin downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/JetBrains/Kotlin
-          key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
-          restore-keys: kotlin-toolchain-${{ runner.os }}-
+          path: |
+            ~/.cache/JetBrains/Kotlin
+            ~/.konan
+          key: kotlin-tests-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
+          restore-keys: kotlin-tests-${{ runner.os }}-
 
       - name: Test (jvm, linuxX64)
         run: ./kotlin test -p jvm -p linuxX64
@@ -52,39 +64,57 @@ jobs:
           name: test-reports-linux
           path: build/reports/
 
-  # The only host that can compile and run the Apple targets. It is also the only host that
-  # can build every klib, so the klib ABI dump is checked here.
+  # Compiles every klib, also for the targets that no job runs tests for, and compares the public
+  # API with the dump. Compiling an Apple klib does not need macOS.
+  klib:
+    name: compile all klibs + klib ABI check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache the Kotlin downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/JetBrains/Kotlin
+            ~/.konan
+          key: kotlin-klib-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
+          restore-keys: kotlin-klib-${{ runner.os }}-
+
+      - name: Compile every klib
+        run: .github/scripts/compile-klibs.sh
+
+      - name: Check the klib public API against the committed dump
+        run: ./kotlin check klibAbi
+
+  # The only host that can link and run the Apple tests.
   apple:
-    name: apple tests + klib ABI check
+    name: apple tests
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Cache the Kotlin Toolchain downloads
+      - name: Cache the Kotlin downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/Library/Caches/JetBrains/Kotlin
-          key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
-          restore-keys: kotlin-toolchain-${{ runner.os }}-
+          path: |
+            ~/Library/Caches/JetBrains/Kotlin
+            ~/.konan
+          key: kotlin-tests-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
+          restore-keys: kotlin-tests-${{ runner.os }}-
 
       # macos-latest is arm64, so the x64 and device targets cannot run tests here.
-      # The klib build below compiles them.
-      - name: Test (macosArm64, iosSimulatorArm64, tvosSimulatorArm64, watchosSimulatorArm64)
-        run: ./kotlin test -p macosArm64 -p iosSimulatorArm64 -p tvosSimulatorArm64 -p watchosSimulatorArm64
+      # The klib job compiles them.
+      - name: Test (macosArm64, iosSimulatorArm64)
+        run: ./kotlin test -p macosArm64 -p iosSimulatorArm64
 
-      - name: Check the klib public API against the committed dump
-        run: |
-          ./kotlin build -p js -p wasmJs -p wasmWasi -p iosArm64 -p iosSimulatorArm64 -p iosX64 -p macosArm64 -p tvosArm64 -p tvosSimulatorArm64 -p watchosArm64 -p watchosDeviceArm64 -p watchosSimulatorArm64 -p linuxX64 -p linuxArm64 -p mingwX64 -p androidNativeArm32 -p androidNativeArm64 -p androidNativeX86 -p androidNativeX64
-          ./kotlin check klibAbi
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-reports-apple
-          path: build/reports/
+      # `./kotlin test` cannot run these two. The script starts them in a simulator.
+      - name: Test (tvosSimulatorArm64, watchosSimulatorArm64)
+        run: python3 .github/scripts/simulator-tests/run.py
 
   # The only host that can run the mingw native tests.
   windows:
@@ -95,19 +125,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache the Kotlin Toolchain downloads
+      - name: Cache the Kotlin downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/AppData/Local/JetBrains/Kotlin
-          key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin.bat', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
-          restore-keys: kotlin-toolchain-${{ runner.os }}-
+          path: |
+            ~/AppData/Local/JetBrains/Kotlin
+            ~/.konan
+          key: kotlin-tests-${{ runner.os }}-${{ hashFiles('kotlin.bat', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml') }}
+          restore-keys: kotlin-tests-${{ runner.os }}-
 
       - name: Test (mingwX64)
         run: .\kotlin.bat test -p mingwX64
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-reports-windows
-          path: build/reports/
