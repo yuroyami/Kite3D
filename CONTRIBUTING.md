@@ -84,8 +84,8 @@ This command puts a build into `~/.m2`, for tests in other projects:
 ./kotlin publish mavenLocal -m kite3d
 ```
 
-It needs no signing key. A release does; `.github/workflows/release.yml` describes
-how one is made.
+It needs no signing key. A release does. A release starts when a version tag is
+pushed; `.github/workflows/release.yml` describes the steps.
 
 ## Style
 
