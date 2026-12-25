@@ -2,6 +2,7 @@ name: Release
 
 # Push a tag to release, for example `git tag v0.2.1 && git push origin v0.2.1`. There is no other
 # way to start this workflow.
+# GitHub skips this workflow when the message of the tagged commit contains [skip ci].
 #
 # The tag must match publishing.version in kite3d/module.yaml, so a mistyped tag cannot ship a
 # mislabelled artifact. Then every job of ci.yml must pass on the tagged commit. After that the
