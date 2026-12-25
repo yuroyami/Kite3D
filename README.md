@@ -52,7 +52,7 @@ frustum.intersectsBox(box)                          // true: the box now crosses
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.yuroyami:kite3d:0.2.0")
+            implementation("io.github.yuroyami:kite3d:0.3.0")
         }
     }
 }
@@ -62,7 +62,7 @@ With the Kotlin Toolchain, in `module.yaml`:
 
 ```yaml
 dependencies:
-  - io.github.yuroyami:kite3d:0.2.0
+  - io.github.yuroyami:kite3d:0.3.0
 ```
 
 Everything lives in `io.github.yuroyami.kite3d.math`. The five interpolants live

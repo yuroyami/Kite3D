@@ -27,7 +27,7 @@ targets.
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.yuroyami:kite3d:0.2.0")
+            implementation("io.github.yuroyami:kite3d:0.3.0")
         }
     }
 }
@@ -37,7 +37,7 @@ With the Kotlin Toolchain, in `module.yaml`:
 
 ```yaml
 dependencies:
-  - io.github.yuroyami:kite3d:0.2.0
+  - io.github.yuroyami:kite3d:0.3.0
 ```
 
 ## The two conventions to learn first
